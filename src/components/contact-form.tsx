@@ -240,7 +240,6 @@ export default function ContactForm() {
             What budget range have you set aside?
             <select name="budgetRange" defaultValue="" required>
               <option value="" disabled>Select a range</option>
-              <option>Below P2,500</option>
               <option>P2,500–P5,999</option>
               <option>P6,000–P8,999</option>
               <option>P9,000 or more</option>
