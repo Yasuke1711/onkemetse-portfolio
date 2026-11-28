@@ -716,6 +716,7 @@ img { display: block; }
 .contact-form input::placeholder, .contact-form textarea::placeholder { color: #939baa; }
 .form-submit { width: 100%; justify-content: space-between; margin-top: 3px; }
 .form-status, .form-hint { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+.contact-field-error { color: #b42318; font-size: 12px; font-weight: 500; line-height: 1.45; }
 .form-hint { color: #8b6c34; }
 .site-footer {
   display: grid;
