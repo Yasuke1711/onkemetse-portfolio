@@ -9,11 +9,17 @@ export default function ContactForm() {
 
   if (state.succeeded) {
     return (
-      <div className="contact-form contact-form-success" role="status" aria-live="polite">
+      <div className="contact-form-success" role="status" aria-live="polite">
+        <div className="success-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle className="success-mark-circle" cx="24" cy="24" r="21" />
+            <path className="success-mark-tick" d="m14 24.5 6.5 6.5L34.5 17" />
+          </svg>
+        </div>
         <p className="eyebrow">ENQUIRY RECEIVED</p>
         <h3>Thank you for getting in touch.</h3>
-        <p>Your message has been submitted successfully. I will review the details and reply to the email address you provided.</p>
-        <button className="button button-outline form-submit" type="button" onClick={reset}>
+        <p>Your message is safely with me. I’ll review it and get back to you by email.</p>
+        <button className="success-reset" type="button" onClick={reset}>
           Send another enquiry
         </button>
       </div>
