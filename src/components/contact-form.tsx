@@ -74,7 +74,7 @@ export default function ContactForm() {
         <ValidationError field="message" errors={state.errors} className="contact-field-error" />
       </label>
 
-      <input type="hidden" name="_subject" value="New portfolio enquiry" />
+      <input type="hidden" name="subject" value="New portfolio enquiry" />
 
       <label className="contact-honeypot" aria-hidden="true">
         Company website
