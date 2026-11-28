@@ -14,12 +14,27 @@
 4. Skills & experience
 5. Contact
 
-Pricing is embedded in Work for now, with:
+## Published starting prices
+
+The live pricing cards are the source of truth:
 - Starter: P2,500+
-- Business: P4,500+
+- Business: P6,000+
 - Custom: P9,000+
 - 50% deposit to begin
 - Remaining 50% after agreed work is complete and approved, before final handover
+
+## Enquiry form
+
+The homepage contact section is a short invitation linking to the dedicated `/contact` page. The Formspree-powered project enquiry form captures:
+- Contact details and website type
+- New build, redesign or feature update
+- Package interest and published starting-price expectations
+- Approximate page count and requested functionality
+- Content and brand-asset readiness
+- Domain status, budget range and target launch
+- A written project brief and reference websites
+
+Package prices are starting points, not fixed quotations. Confirm final pricing only after reviewing and agreeing the actual scope with the client.
 
 ## Important content safeguards
 
@@ -32,8 +47,6 @@ Pricing is embedded in Work for now, with:
 ## Next development slices
 
 1. Verify and polish all work descriptions and image licensing.
-2. Add dedicated project detail pages and live concept demo routes.
-3. Add responsive navigation refinement and motion review.
-4. Add verified exchange-rate provider handling and update timestamp clarity.
-5. Verify Formspree delivery to the primary inbox and complete production metadata.
-6. Add a CMS only when content maintenance justifies it.
+2. Verify the expanded enquiry form on desktop and mobile, including multi-select values in the Formspree email.
+3. Review accessibility and validation behaviour for all form fields.
+4. Add a CMS only when content maintenance justifies it.
