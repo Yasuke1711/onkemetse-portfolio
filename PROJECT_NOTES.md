@@ -25,7 +25,7 @@ The live pricing cards are the source of truth:
 
 ## Enquiry form
 
-The Formspree-powered project enquiry form captures:
+The homepage contact section is a short invitation linking to the dedicated `/contact` page. The Formspree-powered project enquiry form captures:
 - Contact details and website type
 - New build, redesign or feature update
 - Package interest and published starting-price expectations
