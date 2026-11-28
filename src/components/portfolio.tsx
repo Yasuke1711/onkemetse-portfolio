@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
-import ContactForm from "@/components/contact-form";
 import { Project, projectFilters, projects } from "@/data/projects";
 
 type CurrencyCode = "BWP" | "ZAR" | "NAD" | "ZMW" | "USD" | "GBP" | "EUR" | "JPY" | "CNY" | "ZWG";
@@ -530,24 +529,24 @@ export default function Portfolio() {
         <Reveal className="contact-copy">
           <p className="eyebrow">HAVE SOMETHING IN MIND?</p>
           <h2>Let&apos;s make<br /><em>something useful.</em></h2>
-          <p>Have a business that needs a website? An idea for an application? Tell me a little about it. We can work out the next step together.</p>
-          <div className="contact-connect">
-            <p className="connect-label">FIND ME ELSEWHERE</p>
-            <div className="social-links">
-              <a href="https://www.linkedin.com/in/onkemetse-khavara-8ba673205" target="_blank" rel="noreferrer" className="social-link"><LinkedInMark /> LinkedIn</a>
-              <a href="https://www.instagram.com/kevinkhavara10/" target="_blank" rel="noreferrer" className="social-link"><InstagramMark /> Instagram</a>
-              <a href="https://www.facebook.com/kevin.khavara" target="_blank" rel="noreferrer" className="social-link"><FacebookMark /> Facebook</a>
-            </div>
-            <p className="connect-label connect-email-label">EMAIL</p>
-            <div className="contact-emails">
-              <a className="email-link" href="mailto:darynnparker@gmail.com"><MailMark /> darynnparker@gmail.com</a>
-              <a className="email-link" href="mailto:dragnelkhavara@gmail.com"><MailMark /> dragnelkhavara@gmail.com</a>
-            </div>
-            <p className="contact-location">Francistown, Botswana · Available worldwide</p>
-          </div>
+          <p>Have a business that needs a website? An idea for an application? Tell me what you have in mind and we can work out the next step together.</p>
+          <a className="button contact-start-button" href="/contact">
+            Start a project enquiry <span aria-hidden="true">↗</span>
+          </a>
         </Reveal>
-        <Reveal delay={0.12} className="contact-form-wrap">
-          <ContactForm />
+        <Reveal delay={0.12} className="contact-connect-panel">
+          <p className="connect-label">FIND ME ELSEWHERE</p>
+          <div className="social-links">
+            <a href="https://www.linkedin.com/in/onkemetse-khavara-8ba673205" target="_blank" rel="noreferrer" className="social-link"><LinkedInMark /> LinkedIn</a>
+            <a href="https://www.instagram.com/kevinkhavara10/" target="_blank" rel="noreferrer" className="social-link"><InstagramMark /> Instagram</a>
+            <a href="https://www.facebook.com/kevin.khavara" target="_blank" rel="noreferrer" className="social-link"><FacebookMark /> Facebook</a>
+          </div>
+          <p className="connect-label connect-email-label">EMAIL</p>
+          <div className="contact-emails">
+            <a className="email-link" href="mailto:darynnparker@gmail.com"><MailMark /> darynnparker@gmail.com</a>
+            <a className="email-link" href="mailto:dragnelkhavara@gmail.com"><MailMark /> dragnelkhavara@gmail.com</a>
+          </div>
+          <p className="contact-location">Francistown, Botswana · Available worldwide</p>
         </Reveal>
       </section>
 
