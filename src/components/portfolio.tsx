@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
-import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import ContactForm from "@/components/contact-form";
 import { Project, projectFilters, projects } from "@/data/projects";
 
 type CurrencyCode = "BWP" | "ZAR" | "NAD" | "ZMW" | "USD" | "GBP" | "EUR" | "JPY" | "CNY" | "ZWG";
@@ -318,9 +319,6 @@ export default function Portfolio() {
   const [activeFilter, setActiveFilter] = useState<(typeof projectFilters)[number]>("All");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
-  const [formStatus, setFormStatus] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "dragnelkhavara@gmail.com";
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === "All") return projects;
@@ -347,52 +345,6 @@ export default function Portfolio() {
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, []);
-
-  const handleContactSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const name = String(form.get("name") ?? "").trim();
-    const email = String(form.get("email") ?? "").trim();
-    const projectType = String(form.get("projectType") ?? "Website enquiry");
-    const message = String(form.get("message") ?? "").trim();
-    const companyWebsite = String(form.get("companyWebsite") ?? "").trim();
-    const formElement = event.currentTarget;
-
-    const openEmailFallback = (reason: string) => {
-      const subject = encodeURIComponent(`Project enquiry from ${name || "portfolio visitor"}`);
-      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nProject: ${projectType}\n\n${message}`);
-      window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`;
-      setFormStatus(reason);
-    };
-
-    if (!contactEmail) {
-      setFormStatus("The contact inbox has not been configured yet. Please use the email address shown beside this form.");
-      return;
-    }
-
-    setIsSubmitting(true);
-    setFormStatus("");
-    try {
-      const response = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, projectType, message, companyWebsite }),
-      });
-      const result = (await response.json()) as { ok?: boolean; code?: string };
-      if (response.ok && result.ok) {
-        setFormStatus("Thanks. Your enquiry has been sent, and I will get back to you.");
-        formElement.reset();
-      } else if (result.code === "not_configured") {
-        openEmailFallback("The online inbox is being connected. Your enquiry has been prepared in your email app instead.");
-      } else {
-        setFormStatus("The enquiry could not be sent just now. Please email me directly using the address shown beside this form.");
-      }
-    } catch {
-      openEmailFallback("The online form could not connect. Your enquiry has been prepared in your email app instead.");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   return (
     <main>
@@ -588,27 +540,14 @@ export default function Portfolio() {
             </div>
             <p className="connect-label connect-email-label">EMAIL</p>
             <div className="contact-emails">
-              <a className="email-link" href="mailto:dragnelkhavara@gmail.com"><MailMark /> dragnelkhavara@gmail.com</a>
               <a className="email-link" href="mailto:darynnparker@gmail.com"><MailMark /> darynnparker@gmail.com</a>
+              <a className="email-link" href="mailto:dragnelkhavara@gmail.com"><MailMark /> dragnelkhavara@gmail.com</a>
             </div>
             <p className="contact-location">Francistown, Botswana · Available worldwide</p>
           </div>
         </Reveal>
         <Reveal delay={0.12} className="contact-form-wrap">
-          <form className="contact-form" onSubmit={handleContactSubmit}>
-            <label>Name<input name="name" type="text" placeholder="Your name" maxLength={100} required /></label>
-            <label>Email<input name="email" type="email" placeholder="you@company.com" maxLength={254} required /></label>
-            <label>What are you looking to build?
-              <select name="projectType" defaultValue="Business website">
-                <option>Business website</option><option>Hotel / guesthouse website</option><option>Restaurant website</option><option>Online store</option><option>Web application</option><option>Something else</option>
-              </select>
-            </label>
-            <label>Tell me a little about it<textarea name="message" rows={4} placeholder="A few details about your project…" maxLength={4000} required /></label>
-            <label className="contact-honeypot" aria-hidden="true">Company website<input name="companyWebsite" type="text" tabIndex={-1} autoComplete="off" /></label>
-            <button className="button button-dark form-submit" type="submit" disabled={isSubmitting}>{isSubmitting ? "Sending…" : "Send an enquiry"}</button>
-            <p className="contact-privacy-note">Your details are used only to respond to this enquiry.</p>
-            {formStatus && <p className="form-status" role="status">{formStatus}</p>}
-          </form>
+          <ContactForm />
         </Reveal>
       </section>
 
