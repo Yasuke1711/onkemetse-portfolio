@@ -509,10 +509,10 @@ img { display: block; }
   background: #dfe4ef;
 }
 .project-image-media {
-  object-fit: cover;
-  transition: transform .55s cubic-bezier(.2,.75,.25,1);
+  object-fit: contain;
+  transition: none;
 }
-.project-card:hover .project-image-media { transform: scale(1.035); }
+.project-card:hover .project-image-media { transform: none; }
 .project-image::after {
   position: absolute;
   inset: 0;
@@ -1736,10 +1736,10 @@ body {
   background: var(--paper-blue);
 }
 .project-rail-photo {
-  object-fit: cover;
-  transition: transform .9s cubic-bezier(.22,1,.36,1);
+  object-fit: contain;
+  transition: none;
 }
-.project-rail-card:hover .project-rail-photo { transform: scale(1.045); }
+.project-rail-card:hover .project-rail-photo { transform: none; }
 .project-rail-fallback {
   display: grid;
   height: 100%;
