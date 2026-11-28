@@ -35,7 +35,7 @@ export const projects: Project[] = [
     kind: "Selected work",
     description: "A digital presence for an equipment and plant-hire business, with a focus on capability, fleet presentation and quotation enquiries.",
     year: "2026",
-    image: "/images/project-captures/mckay-website-capture.webp",
+    image: "/images/project-captures/mckay-website-capture.avif",
     imageAlt: "Desktop capture of the McKay & Co Plant Hire website homepage",
     accent: "#b89556",
     tags: ["Next.js", "TypeScript", "Business website"],

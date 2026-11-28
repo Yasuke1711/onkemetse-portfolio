@@ -18,7 +18,7 @@ const studies: Record<string, Study> = {
     label: "Selected professional work",
     subtitle: "A clearer digital front door for plant hire, construction support and quotation enquiries.",
     year: "2026", role: "Chief Technology & Operations Officer · Website design and development",
-    category: "Construction", image: "/images/project-captures/mckay-website-capture.webp",
+    category: "Construction", image: "/images/project-captures/mckay-website-capture.avif",
     imageAlt: "Desktop screenshot of the McKay & Co Plant Hire website homepage",
     imageNote: "Website capture from the McKay & Co Plant Hire preview.",
     summary: "A business website shaped around the questions customers need answered before they request plant hire: what work is supported, which equipment categories to explore, and what information helps the team assess a job.",
