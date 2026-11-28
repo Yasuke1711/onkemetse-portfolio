@@ -35,5 +35,5 @@ Pricing is embedded in Work for now, with:
 2. Add dedicated project detail pages and live concept demo routes.
 3. Add responsive navigation refinement and motion review.
 4. Add verified exchange-rate provider handling and update timestamp clarity.
-5. Configure contact delivery and production metadata.
+5. Verify Formspree delivery to the primary inbox and complete production metadata.
 6. Add a CMS only when content maintenance justifies it.
