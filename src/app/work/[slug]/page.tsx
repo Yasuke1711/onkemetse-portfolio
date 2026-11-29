@@ -20,7 +20,7 @@ const studies: Record<string, Study> = {
     year: "2026", role: "Chief Technology & Operations Officer · Website design and development",
     category: "Construction", image: "/images/project-captures/mckay-website-capture.avif",
     imageAlt: "Desktop screenshot of the McKay & Co Plant Hire website homepage",
-    imageNote: "Website capture from the McKay & Co Plant Hire preview.",
+    imageNote: "Website capture from the McKay & Co Plant Hire website.",
     summary: "A business website shaped around the questions customers need answered before they request plant hire: what work is supported, which equipment categories to explore, and what information helps the team assess a job.",
     context: "Plant-hire enquiries are practical. A visitor may already know the work they need to do, but not which machine or arrangement is suitable. The website gives the business a more structured way to explain its services and begin that conversation.",
     contributions: [
@@ -35,8 +35,8 @@ const studies: Record<string, Study> = {
       { title: "A more useful first enquiry", description: "The quotation flow is designed to collect the work context the team needs to review a request. It does not promise that a particular machine is available." }
     ],
     technologies: ["Next.js", "React", "TypeScript", "Tailwind CSS v4", "Base UI", "Lucide"],
-    boundaries: "This is selected professional work connected to my technology and operations role at McKay & Co. The linked Vercel address is a preview environment, not a claim that the rebuild is connected to the company's production domain. Equipment availability is confirmed by the business, not assumed by the catalogue.",
-    url: "https://mckay-co-public-website-next.vercel.app/", next: "the-grand-house"
+    boundaries: "This is selected professional work connected to my technology and operations role at McKay & Co. The linked website is the current public version of the project. Equipment availability is confirmed by the business, not assumed by the catalogue.",
+    url: "https://mckay-co.vercel.app/index.html", next: "the-grand-house"
   },
   "the-grand-house": {
     slug: "the-grand-house", title: "The Grand House",
