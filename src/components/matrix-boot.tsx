@@ -203,7 +203,7 @@ export default function MatrixBoot({ forcePlay = false }: MatrixBootProps) {
       document.body.classList.remove("matrix-boot-lock");
       cancelSequence.current = null;
     };
-  }, [reduceMotion]);
+  }, [forcePlay, reduceMotion]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
