@@ -1,11 +1,40 @@
 "use client";
 
 import { ValidationError, useForm } from "@formspree/react";
+import { useRef, useState } from "react";
 
 const FORMSPREE_FORM_ID = "mbgoekge";
+const formSteps = ["Details", "Project", "Package", "Scope", "Timing"];
 
 export default function ContactForm() {
   const [state, handleSubmit, reset] = useForm(FORMSPREE_FORM_ID);
+  const [step, setStep] = useState(0);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const moveNext = () => {
+    const currentSection = formRef.current?.querySelector<HTMLElement>(`[data-form-step="${step}"]`);
+    const invalidField = currentSection?.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+      "input:invalid, select:invalid, textarea:invalid",
+    );
+
+    if (invalidField) {
+      invalidField.reportValidity();
+      return;
+    }
+
+    setStep((current) => Math.min(current + 1, formSteps.length - 1));
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const moveBack = () => {
+    setStep((current) => Math.max(current - 1, 0));
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const startAnother = () => {
+    setStep(0);
+    reset();
+  };
 
   if (state.succeeded) {
     return (
@@ -19,7 +48,7 @@ export default function ContactForm() {
         <p className="eyebrow">ENQUIRY RECEIVED</p>
         <h3>Thank you for the project brief.</h3>
         <p>Your details are safely with me. I’ll review the scope and reply by email with the clearest next step.</p>
-        <button className="success-reset" type="button" onClick={reset}>
+        <button className="success-reset" type="button" onClick={startAnother}>
           Send another enquiry
         </button>
       </div>
@@ -27,14 +56,42 @@ export default function ContactForm() {
   }
 
   return (
-    <form className="contact-form" onSubmit={handleSubmit}>
+    <form className="contact-form" ref={formRef} onSubmit={handleSubmit}>
+      <div className="form-progress" aria-label={`Project enquiry step ${step + 1} of ${formSteps.length}`}>
+        <div className="form-progress-heading">
+          <span className="form-progress-kicker">PROJECT INTAKE</span>
+          <strong><span>{String(step + 1).padStart(2, "0")}</span> / 05 <i>{formSteps[step]}</i></strong>
+        </div>
+        <div
+          className="form-progress-track"
+          role="progressbar"
+          aria-label="Enquiry completion"
+          aria-valuemin={1}
+          aria-valuemax={5}
+          aria-valuenow={step + 1}
+        >
+          <span style={{ width: `${((step + 1) / formSteps.length) * 100}%` }} />
+        </div>
+        <ol className="form-progress-steps">
+          {formSteps.map((label, index) => (
+            <li
+              className={index === step ? "form-progress-step form-progress-step-active" : index < step ? "form-progress-step form-progress-step-complete" : "form-progress-step"}
+              aria-current={index === step ? "step" : undefined}
+              key={label}
+            >
+              <span>{index < step ? "✓" : String(index + 1).padStart(2, "0")}</span>
+              <b>{label}</b>
+            </li>
+          ))}
+        </ol>
+      </div>
       <div className="form-intro">
         <p className="eyebrow">PROJECT ENQUIRY</p>
         <p>Share what you have in mind. These details help me recommend the right package and prepare a useful estimate before we speak.</p>
         <span>Usually takes 3–4 minutes · Choose “Not sure” whenever you need guidance.</span>
       </div>
 
-      <section className="form-section" aria-labelledby="enquiry-contact-heading">
+      <section className="form-section" data-form-step={0} hidden={step !== 0} aria-labelledby="enquiry-contact-heading">
         <div className="form-section-heading">
           <span className="form-section-number">01</span>
           <div>
@@ -71,7 +128,7 @@ export default function ContactForm() {
         </div>
       </section>
 
-      <section className="form-section" aria-labelledby="enquiry-project-heading">
+      <section className="form-section" data-form-step={1} hidden={step !== 1} aria-labelledby="enquiry-project-heading">
         <div className="form-section-heading">
           <span className="form-section-number">02</span>
           <div>
@@ -117,7 +174,7 @@ export default function ContactForm() {
         </div>
       </section>
 
-      <section className="form-section" aria-labelledby="enquiry-package-heading">
+      <section className="form-section" data-form-step={2} hidden={step !== 2} aria-labelledby="enquiry-package-heading">
         <div className="form-section-heading">
           <span className="form-section-number">03</span>
           <div>
@@ -160,7 +217,7 @@ export default function ContactForm() {
         </fieldset>
       </section>
 
-      <section className="form-section" aria-labelledby="enquiry-scope-heading">
+      <section className="form-section" data-form-step={3} hidden={step !== 3} aria-labelledby="enquiry-scope-heading">
         <div className="form-section-heading">
           <span className="form-section-number">04</span>
           <div>
@@ -227,7 +284,7 @@ export default function ContactForm() {
         </div>
       </section>
 
-      <section className="form-section" aria-labelledby="enquiry-planning-heading">
+      <section className="form-section" data-form-step={4} hidden={step !== 4} aria-labelledby="enquiry-planning-heading">
         <div className="form-section-heading">
           <span className="form-section-number">05</span>
           <div>
@@ -282,9 +339,23 @@ export default function ContactForm() {
         <input name="_gotcha" type="text" tabIndex={-1} autoComplete="off" />
       </label>
 
-      <button className="button button-dark form-submit" type="submit" disabled={state.submitting}>
-        {state.submitting ? "Sending project brief…" : "Send project brief"}
-      </button>
+      <div className="form-step-actions">
+        <button className="form-step-back" type="button" onClick={moveBack} disabled={step === 0}>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M19 12H5m0 0 6 6m-6-6 6-6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          Back
+        </button>
+        {step < formSteps.length - 1 ? (
+          <button className="button button-dark form-step-next" type="button" onClick={moveNext}>
+            Continue
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        ) : (
+          <button className="button button-dark form-submit" type="submit" disabled={state.submitting}>
+            {state.submitting ? "Sending project brief…" : "Send project brief"}
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m0 0-6-6m6 6-6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </button>
+        )}
+      </div>
 
       <p className="contact-privacy-note">
         Your details are sent securely through Formspree and used to review and respond to your project enquiry. A starting package is not a final quote; the price is confirmed after the scope is agreed.
