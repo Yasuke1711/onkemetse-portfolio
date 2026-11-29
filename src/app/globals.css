@@ -2393,10 +2393,11 @@ body {
 
 
 /* ─────────────────────────────────────────────────────────────
-   OKH / SYSTEM ENTRY
-   A short terminal boot sequence, then the portfolio takes over.
+   OKH / TERMINAL ENTRY
+   A working-looking shell session that hands off to the light portfolio.
    ───────────────────────────────────────────────────────────── */
 body.matrix-boot-lock { overflow: hidden; }
+
 .matrix-boot {
   position: fixed;
   inset: 0;
@@ -2405,159 +2406,281 @@ body.matrix-boot-lock { overflow: hidden; }
   place-items: center;
   overflow: hidden;
   isolation: isolate;
-  background: #030706;
-  color: #c9f6d7;
+  background: #080b10;
+  color: #d6dde5;
   font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
 }
-.matrix-boot-canvas,
-.matrix-boot-shade,
-.matrix-boot-grid {
+
+.matrix-boot::before {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(24, 36, 30, .28), transparent 62%),
+    linear-gradient(180deg, rgba(0, 0, 0, .12), rgba(0, 0, 0, .38));
+  content: "";
   pointer-events: none;
 }
-.matrix-boot-canvas { opacity: .75; }
-.matrix-boot-shade {
-  z-index: 1;
-  background:
-    radial-gradient(ellipse at 50% 45%, rgba(2,14,9,.1), rgba(1,5,4,.7) 72%),
-    linear-gradient(90deg, rgba(0,0,0,.5), transparent 25%, transparent 75%, rgba(0,0,0,.5));
-}
-.matrix-boot-grid {
-  z-index: 2;
-  opacity: .12;
-  background-image:
-    linear-gradient(rgba(113,255,159,.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(113,255,159,.06) 1px, transparent 1px);
-  background-size: 42px 42px;
-  mask-image: radial-gradient(ellipse at center, black, transparent 78%);
-}
-.matrix-boot-console {
-  position: relative;
-  z-index: 3;
-  width: min(730px, calc(100% - 42px));
-  padding: clamp(28px, 5vw, 54px);
-  border: 1px solid rgba(121,239,161,.23);
-  border-radius: 26px;
-  background: linear-gradient(145deg, rgba(5,20,13,.88), rgba(3,10,8,.78));
-  box-shadow:
-    0 35px 120px rgba(0,0,0,.55),
-    0 0 70px rgba(39,190,103,.1),
-    inset 0 1px rgba(218,255,229,.05);
-  backdrop-filter: blur(18px);
-}
-.matrix-boot-brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: rgba(189,239,203,.8);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .19em;
-}
-.matrix-boot-brand > span:not(.matrix-boot-led) { color: rgba(189,239,203,.42); }
-.matrix-boot-led {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #6eff9b;
-  box-shadow: 0 0 14px rgba(110,255,155,.85);
-  animation: matrix-led-pulse 1.4s ease-in-out infinite;
-}
-.matrix-boot-overline {
-  margin: clamp(45px, 7vw, 76px) 0 13px;
-  color: rgba(137,208,157,.62);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .22em;
-}
-.matrix-boot-console h2 {
-  min-height: 1.25em;
-  margin: 0 0 30px;
-  color: #e1ffe9;
-  font-size: clamp(25px, 5vw, 43px);
-  font-weight: 600;
-  letter-spacing: -.065em;
-  line-height: 1.05;
-  text-shadow: 0 0 24px rgba(87,255,139,.24);
-}
-.matrix-boot-cursor {
-  display: inline-block;
-  margin-left: 5px;
-  color: #6eff9b;
-  animation: matrix-cursor-blink .8s steps(2, start) infinite;
-}
-.matrix-boot-terminal {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  min-height: 54px;
-  padding: 13px 15px;
-  border: 1px solid rgba(121,239,161,.12);
-  border-radius: 12px;
-  background: rgba(0,0,0,.32);
-  color: rgba(201,246,215,.88);
-  font-size: clamp(9px, 1.7vw, 11px);
-  letter-spacing: .035em;
-}
-.matrix-boot-prompt { color: #6eff9b; white-space: nowrap; }
-.matrix-boot-check { color: #8dffae; font-size: 15px; }
-.matrix-boot-progress {
-  height: 3px;
-  margin-top: 24px;
-  overflow: hidden;
-  border-radius: 99px;
-  background: rgba(121,239,161,.12);
-}
-.matrix-boot-progress span {
-  display: block;
+
+.matrix-boot-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
   width: 100%;
   height: 100%;
-  transform-origin: left center;
-  background: linear-gradient(90deg, #3fa76a, #b4ffd0);
-  box-shadow: 0 0 16px rgba(110,255,155,.55);
+  opacity: .2;
+  pointer-events: none;
 }
-.matrix-boot-foot {
+
+.terminal-window {
+  position: relative;
+  z-index: 2;
   display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 12px;
-  color: rgba(137,208,157,.45);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: .17em;
+  width: min(920px, calc(100% - 48px));
+  height: min(570px, calc(100svh - 112px));
+  min-height: 350px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #303640;
+  border-radius: 13px;
+  background: #0d1117;
+  box-shadow:
+    0 28px 100px rgba(0, 0, 0, .46),
+    0 4px 18px rgba(0, 0, 0, .2);
 }
+
+.terminal-titlebar {
+  display: grid;
+  min-height: 43px;
+  grid-template-columns: 82px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 17px;
+  border-bottom: 1px solid #252b34;
+  background: #171c24;
+  color: #aeb7c3;
+}
+
+.terminal-window-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.terminal-window-controls span {
+  width: 8px;
+  height: 8px;
+  border: 1px solid #626a74;
+  border-radius: 50%;
+  background: #414851;
+}
+
+.terminal-title {
+  overflow: hidden;
+  color: #b6bec9;
+  font-size: 10px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terminal-shell-label {
+  color: #737e8b;
+  font-size: 9px;
+  text-align: right;
+}
+
+.terminal-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(21px, 3vw, 34px) clamp(19px, 3.4vw, 39px);
+  background: #0d1117;
+  scrollbar-color: #303943 #0d1117;
+  scrollbar-width: thin;
+}
+
+.terminal-session-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 18px;
+  margin-bottom: 27px;
+  color: #687583;
+  font-size: 9px;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+
+.terminal-session-label span:last-child {
+  color: #8d9a8e;
+}
+
+.terminal-lines {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  min-height: 205px;
+  color: #c8d0da;
+  font-size: clamp(11px, 1.25vw, 13px);
+  line-height: 1.7;
+}
+
+.terminal-line {
+  display: flex;
+  max-width: 100%;
+  align-items: baseline;
+  gap: 9px;
+  white-space: pre-wrap;
+}
+
+.terminal-line-command {
+  margin-top: 9px;
+  color: #dce3eb;
+}
+
+.terminal-line-command:first-child { margin-top: 0; }
+
+.terminal-prompt {
+  flex: 0 0 auto;
+  color: #9bc77f;
+  white-space: nowrap;
+}
+
+.terminal-line-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.terminal-line-output { color: #b6c0cd; }
+.terminal-line-success { color: #93c99a; }
+
+.terminal-caret {
+  display: inline-block;
+  width: 7px;
+  height: 14px;
+  flex: 0 0 auto;
+  transform: translateY(2px);
+  background: #a5cb8e;
+  animation: terminal-caret-blink .95s steps(2, start) infinite;
+}
+
+.terminal-access {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  margin-top: 25px;
+  padding-top: 19px;
+  border-top: 1px solid #29342d;
+}
+
+.terminal-access > span {
+  color: #829387;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .16em;
+}
+
+.terminal-access strong {
+  color: #a7d9a6;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: clamp(25px, 4vw, 37px);
+  font-weight: 500;
+  letter-spacing: -.055em;
+  line-height: 1.1;
+}
+
+.terminal-access small {
+  color: #87928d;
+  font-size: 10px;
+}
+
+.terminal-statusbar {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 17px;
+  border-top: 1px solid #252b34;
+  background: #171c24;
+  color: #77828f;
+  font-size: 9px;
+}
+
+.terminal-statusbar span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.terminal-statusbar i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #83b98b;
+  box-shadow: 0 0 7px rgba(131, 185, 139, .28);
+}
+
 .matrix-boot-skip {
   position: absolute;
   z-index: 4;
-  right: clamp(18px, 4vw, 44px);
-  bottom: clamp(18px, 4vw, 36px);
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  gap: 12px;
-  padding: 0 16px;
-  border: 1px solid rgba(201,246,215,.2);
+  right: clamp(18px, 4vw, 42px);
+  bottom: clamp(14px, 2.5vw, 27px);
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(191, 202, 214, .18);
   border-radius: 999px;
-  background: rgba(4,15,9,.6);
-  color: rgba(201,246,215,.74);
-  font: 700 9px/1 var(--sans);
-  letter-spacing: .13em;
-  text-transform: uppercase;
+  background: rgba(13, 17, 23, .72);
+  color: #9ba6b3;
+  font: 500 10px/1 var(--sans);
+  letter-spacing: .025em;
   cursor: pointer;
   transition: border-color .2s ease, color .2s ease, background .2s ease;
 }
+
 .matrix-boot-skip:hover {
-  border-color: rgba(110,255,155,.65);
-  background: rgba(20,70,39,.48);
-  color: #e1ffe9;
+  border-color: rgba(183, 205, 181, .5);
+  background: #171e23;
+  color: #e0e7e1;
 }
-.matrix-boot-skip span { color: #6eff9b; font-size: 13px; }
-@keyframes matrix-cursor-blink { 50% { opacity: 0; } }
-@keyframes matrix-led-pulse { 50% { opacity: .4; box-shadow: 0 0 4px rgba(110,255,155,.25); } }
+
+@keyframes terminal-caret-blink {
+  50% { opacity: 0; }
+}
+
+@media (max-width: 700px) {
+  .terminal-window {
+    width: calc(100% - 24px);
+    height: min(540px, calc(100svh - 102px));
+    min-height: 320px;
+    border-radius: 10px;
+  }
+  .terminal-titlebar {
+    min-height: 40px;
+    grid-template-columns: 45px minmax(0, 1fr) 32px;
+    gap: 6px;
+    padding: 0 11px;
+  }
+  .terminal-window-controls { gap: 5px; }
+  .terminal-window-controls span { width: 7px; height: 7px; }
+  .terminal-title { font-size: 9px; }
+  .terminal-body { padding: 17px 14px 20px; }
+  .terminal-session-label { margin-bottom: 22px; font-size: 8px; }
+  .terminal-lines { min-height: 195px; font-size: 10px; line-height: 1.75; }
+  .terminal-line { gap: 6px; }
+  .terminal-prompt { font-size: 9px; }
+  .terminal-access { margin-top: 21px; padding-top: 16px; }
+  .terminal-access strong { font-size: 27px; }
+  .terminal-statusbar { min-height: 29px; padding: 0 11px; font-size: 8px; }
+  .matrix-boot-skip { right: 18px; bottom: 12px; min-height: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminal-caret { animation: none; }
+}
 
 /* ─────────────────────────────────────────────────────────────
    Floating glass navigation, tuned to the existing OKH palette.
