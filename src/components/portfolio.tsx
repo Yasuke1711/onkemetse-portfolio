@@ -4,6 +4,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Project, projectFilters, projects } from "@/data/projects";
+import MatrixBoot from "@/components/matrix-boot";
 
 type CurrencyCode = "BWP" | "ZAR" | "NAD" | "ZMW" | "USD" | "GBP" | "EUR" | "JPY" | "CNY" | "ZWG";
 type CurrencyOption = { code: CurrencyCode; label: string; symbol: string };
@@ -24,7 +25,7 @@ const currencies: CurrencyOption[] = [
 const navItems = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
-  { label: "Work", href: "#work" },
+  { label: "Portfolio", href: "#work" },
   { label: "Skills", href: "#skills" },
   { label: "Contact", href: "#contact" },
 ];
@@ -347,8 +348,9 @@ export default function Portfolio() {
 
   return (
     <main>
+      <MatrixBoot />
       <ScrollProgress />
-      <header className="site-header">
+      <header className="site-header glass-header">
         <a className="wordmark" href="#home" aria-label="Onkemetse home" onClick={() => setMobileMenuOpen(false)}>
           Onkemetse <span>Khavara</span>
         </a>
@@ -447,12 +449,45 @@ export default function Portfolio() {
           </Reveal>
           <Reveal delay={0.12} className="timeline-card">
             <p className="eyebrow">A FEW MILESTONES</p>
-            <div className="timeline-item"><span className="timeline-pin" /><div><b>Where it began</b><p>Started with Python, chatbots and an early attempt at building a personal AI assistant.</p></div></div>
-            <div className="timeline-item"><span className="timeline-pin" /><div><b>Computer Science graduate</b><p>Bachelor of Science in Computer Science · University of the People · Completed 2026.</p></div></div>
-            <div className="timeline-item"><span className="timeline-pin" /><div><b>OmniTech · independent hackathon entry</b><p>Developed a Gemini Vision field-safety assistant independently for the Google Gemini Hackathon, with SAFE, DANGER and UNCERTAIN states, safety safeguards, Firebase logging and text-to-speech.</p></div></div>
-            <div className="timeline-item"><span className="timeline-pin" /><div><b>Creator of The Bind Suite</b><p>Building a ten-application creative software ecosystem. InkBind and SketchBind are functionally usable; ComicBind is in development.</p></div></div>
-            <div className="timeline-item"><span className="timeline-pin" /><div><b>Quantum computing foundations</b><p>Introduction to Quantum Computing · The Coding School (IBM); Introduction to Aerospace Structures &amp; Materials · edX.</p></div></div>
-            <div className="timeline-item"><span className="timeline-pin timeline-pin-current" /><div><b>Technology &amp; operations</b><p>Chief Technology &amp; Operations Officer at McKay &amp; Co Plant Hire, contributing to technology development, digital infrastructure and operational planning.</p></div></div>
+{[
+              {
+                title: "Where it began",
+                detail: "Started with Python, chatbots and an early attempt at building a personal AI assistant.",
+              },
+              {
+                title: "Computer Science graduate",
+                detail: "Bachelor of Science in Computer Science · University of the People · Completed 2026.",
+              },
+              {
+                title: "OmniTech · independent hackathon entry",
+                detail: "Developed a Gemini Vision field-safety assistant independently for the Google Gemini Hackathon, with SAFE, DANGER and UNCERTAIN states, safety safeguards, Firebase logging and text-to-speech.",
+              },
+              {
+                title: "Creator of The Bind Suite",
+                detail: "Building a ten-application creative software ecosystem. InkBind and SketchBind are functionally usable; ComicBind is in development.",
+              },
+              {
+                title: "Quantum computing foundations",
+                detail: "Introduction to Quantum Computing · The Coding School (IBM); Introduction to Aerospace Structures & Materials · edX.",
+              },
+              {
+                title: "Technology & operations",
+                detail: "Chief Technology & Operations Officer at McKay & Co Plant Hire, contributing to technology development, digital infrastructure and operational planning.",
+                current: true,
+              },
+            ].map((milestone, index) => (
+              <motion.div
+                className={milestone.current ? "timeline-item timeline-item-current" : "timeline-item"}
+                key={milestone.title}
+                initial={{ opacity: 0, x: index % 2 === 0 ? -48 : 48, y: 14, rotate: index % 2 === 0 ? -1.2 : 1.2 }}
+                whileInView={{ opacity: 1, x: 0, y: 0, rotate: 0 }}
+                viewport={{ once: true, amount: 0.42 }}
+                transition={{ type: "spring", stiffness: 128, damping: 18, mass: 0.78, delay: Math.min(index * 0.055, 0.28) }}
+              >
+                <span className={milestone.current ? "timeline-pin timeline-pin-current" : "timeline-pin"} />
+                <div><b>{milestone.title}</b><p>{milestone.detail}</p></div>
+              </motion.div>
+            ))}
           </Reveal>
         </div>
       </section>
