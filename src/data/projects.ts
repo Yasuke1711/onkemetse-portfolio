@@ -41,7 +41,7 @@ export const projects: Project[] = [
     tags: ["Next.js", "TypeScript", "Business website"],
     featured: true,
     caseStudy: true,
-    url: "https://mckay-co-public-website-next.vercel.app/",
+    url: "https://mckay-co.vercel.app/index.html",
   },
   {
     slug: "grem-constructions",
