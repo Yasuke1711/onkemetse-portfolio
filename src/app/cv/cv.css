@@ -510,3 +510,44 @@
     font-size: 8pt;
   }
 }
+
+
+/* CV content additions: compact learning note and understated project links. */
+.cv-learning-line {
+  margin: 13px 2px 0;
+  color: #77788e;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.cv-learning-line strong {
+  color: #61568f;
+  font-weight: 700;
+}
+.cv-project-link {
+  color: #665b9b;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: rgba(102,91,155,.3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color .18s ease, text-decoration-color .18s ease;
+}
+.cv-project-link:hover {
+  color: #393050;
+  text-decoration-color: currentColor;
+}
+.cv-project-links {
+  margin-top: 10px !important;
+  font-size: 11px !important;
+}
+@media print {
+  .cv-learning-line {
+    color: #505367;
+    font-size: 8.5pt;
+  }
+  .cv-learning-line strong { color: #514879; }
+  .cv-project-link {
+    color: #514879;
+    text-decoration-color: #b9b2ce;
+  }
+}
