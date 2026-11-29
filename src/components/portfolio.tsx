@@ -433,7 +433,7 @@ export default function Portfolio() {
               </div>
               <div className="hero-site-foot">
                 <span>FEATURED WEBSITE <i>·</i> 2026</span>
-                <a href="https://mckay-co-public-website-next.vercel.app/" target="_blank" rel="noreferrer">View live website</a>
+                <a href="https://mckay-co.vercel.app/index.html" target="_blank" rel="noreferrer">View live website</a>
               </div>
             </div>
             <div className="hero-site-related">
