@@ -4,6 +4,7 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Project, projectFilters, projects } from "@/data/projects";
+import MatrixBoot from "@/components/matrix-boot";
 
 type CurrencyCode = "BWP" | "ZAR" | "NAD" | "ZMW" | "USD" | "GBP" | "EUR" | "JPY" | "CNY" | "ZWG";
 type CurrencyOption = { code: CurrencyCode; label: string; symbol: string };
@@ -24,9 +25,9 @@ const currencies: CurrencyOption[] = [
 const navItems = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
-  { label: "Work", href: "#work" },
-  { label: "Skills", href: "#skills" },
-  { label: "Contact", href: "#contact" },
+  { label: "Services", href: "#services" },
+  { label: "Portfolio", href: "#work" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const languages = [
@@ -64,10 +65,19 @@ function MailMark() {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.8"/><path d="m4 7 8 6 8-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
 
-function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+function ArrowUpRightMark() {
+  return <svg className="button-arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
+
+function ArrowUpMark() {
+  return <svg className="button-arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
+
+function Reveal({ children, delay = 0, className = "", id }: { children: ReactNode; delay?: number; className?: string; id?: string }) {
   const reduceMotion = useReducedMotion();
   return (
     <motion.div
+      id={id}
       className={className}
       initial={reduceMotion ? false : { opacity: 0, y: 34, filter: "blur(7px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -318,6 +328,13 @@ export default function Portfolio() {
   const [activeFilter, setActiveFilter] = useState<(typeof projectFilters)[number]>("All");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [introReplay, setIntroReplay] = useState(0);
+
+  const replayIntro = () => {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setIntroReplay((count) => count + 1);
+  };
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === "All") return projects;
@@ -333,7 +350,10 @@ export default function Portfolio() {
   }, [activeFilter, filteredProjects]);
 
   useEffect(() => {
-    const sections = navItems.map((item) => document.querySelector(item.href)).filter(Boolean) as Element[];
+    const sections = navItems
+      .filter((item) => item.href.startsWith("#"))
+      .map((item) => document.querySelector(item.href))
+      .filter(Boolean) as Element[];
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
@@ -347,8 +367,9 @@ export default function Portfolio() {
 
   return (
     <main>
+      <MatrixBoot key={introReplay} forcePlay={introReplay > 0} />
       <ScrollProgress />
-      <header className="site-header">
+      <header className="site-header glass-header">
         <a className="wordmark" href="#home" aria-label="Onkemetse home" onClick={() => setMobileMenuOpen(false)}>
           Onkemetse <span>Khavara</span>
         </a>
@@ -357,12 +378,12 @@ export default function Portfolio() {
             <a
               key={item.href}
               href={item.href}
-              className={activeSection === item.href.slice(1) ? "nav-link nav-link-active" : "nav-link"}
+              className={item.href.startsWith("#") && activeSection === item.href.slice(1) ? "nav-link nav-link-active" : "nav-link"}
               onClick={() => setMobileMenuOpen(false)}
             >{item.label}</a>
           ))}
         </nav>
-        <a className="header-cta" href="#contact">Let&apos;s talk</a>
+        <a className="header-cta" href="/contact">Let&apos;s talk</a>
         <button className="mobile-menu-button" type="button" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>
           <span /><span />
         </button>
@@ -442,17 +463,50 @@ export default function Portfolio() {
             <p>My interests continue beyond application development into AI architecture, persistent memory, computational intelligence and robotics. M.A.R.K. is one expression of that curiosity: an independent research concept for an AI research and engineering companion.</p>
             <div className="about-actions">
               <a className="text-link text-link-blue" href="#skills">Explore my toolkit</a>
-              <a className="button button-outline" href="/cv">View CV <span aria-hidden="true">↗</span></a>
+              <a className="button button-outline" href="/cv">View CV <ArrowUpRightMark /></a>
             </div>
           </Reveal>
           <Reveal delay={0.12} className="timeline-card">
             <p className="eyebrow">A FEW MILESTONES</p>
-            <div className="timeline-item"><span className="timeline-pin" /><div><b>Where it began</b><p>Started with Python, chatbots and an early attempt at building a personal AI assistant.</p></div></div>
-            <div className="timeline-item"><span className="timeline-pin" /><div><b>Computer Science graduate</b><p>Bachelor of Science in Computer Science · University of the People · Completed 2026.</p></div></div>
-            <div className="timeline-item"><span className="timeline-pin" /><div><b>OmniTech · independent hackathon entry</b><p>Developed a Gemini Vision field-safety assistant independently for the Google Gemini Hackathon, with SAFE, DANGER and UNCERTAIN states, safety safeguards, Firebase logging and text-to-speech.</p></div></div>
-            <div className="timeline-item"><span className="timeline-pin" /><div><b>Creator of The Bind Suite</b><p>Building a ten-application creative software ecosystem. InkBind and SketchBind are functionally usable; ComicBind is in development.</p></div></div>
-            <div className="timeline-item"><span className="timeline-pin" /><div><b>Quantum computing foundations</b><p>Introduction to Quantum Computing · The Coding School (IBM); Introduction to Aerospace Structures &amp; Materials · edX.</p></div></div>
-            <div className="timeline-item"><span className="timeline-pin timeline-pin-current" /><div><b>Technology &amp; operations</b><p>Chief Technology &amp; Operations Officer at McKay &amp; Co Plant Hire, contributing to technology development, digital infrastructure and operational planning.</p></div></div>
+{[
+              {
+                title: "Where it began",
+                detail: "Started with Python, chatbots and an early attempt at building a personal AI assistant.",
+              },
+              {
+                title: "Computer Science graduate",
+                detail: "Bachelor of Science in Computer Science · University of the People · Completed 2026.",
+              },
+              {
+                title: "OmniTech · independent hackathon entry",
+                detail: "Developed a Gemini Vision field-safety assistant independently for the Google Gemini Hackathon, with SAFE, DANGER and UNCERTAIN states, safety safeguards, Firebase logging and text-to-speech.",
+              },
+              {
+                title: "Creator of The Bind Suite",
+                detail: "Building a ten-application creative software ecosystem. InkBind and SketchBind are functionally usable; ComicBind is in development.",
+              },
+              {
+                title: "Quantum computing foundations",
+                detail: "Introduction to Quantum Computing · The Coding School (IBM); Introduction to Aerospace Structures & Materials · edX.",
+              },
+              {
+                title: "Technology & operations",
+                detail: "Chief Technology & Operations Officer at McKay & Co Plant Hire, contributing to technology development, digital infrastructure and operational planning.",
+                current: true,
+              },
+            ].map((milestone, index) => (
+              <motion.div
+                className={milestone.current ? "timeline-item timeline-item-current" : "timeline-item"}
+                key={milestone.title}
+                initial={{ opacity: 0, x: index % 2 === 0 ? -48 : 48, y: 14, rotate: index % 2 === 0 ? -1.2 : 1.2 }}
+                whileInView={{ opacity: 1, x: 0, y: 0, rotate: 0 }}
+                viewport={{ once: true, amount: 0.42 }}
+                transition={{ type: "spring", stiffness: 128, damping: 18, mass: 0.78, delay: Math.min(index * 0.055, 0.28) }}
+              >
+                <span className={milestone.current ? "timeline-pin timeline-pin-current" : "timeline-pin"} />
+                <div><b>{milestone.title}</b><p>{milestone.detail}</p></div>
+              </motion.div>
+            ))}
           </Reveal>
         </div>
       </section>
@@ -483,7 +537,7 @@ export default function Portfolio() {
             </motion.div>
           </>
         )}
-        <Reveal className="pricing-section">
+        <Reveal id="services" className="pricing-section">
           <div className="pricing-title-row"><div><p className="eyebrow">WORKING TOGETHER</p><h2>Good work.<br /><em>Clear expectations.</em></h2></div><p>Starting prices for small and growing businesses. Tell me what you&apos;re trying to build and I&apos;ll help shape the right scope.</p></div>
           <CurrencyPricing />
         </Reveal>
@@ -531,7 +585,7 @@ export default function Portfolio() {
           <h2>Let&apos;s make<br /><em>something useful.</em></h2>
           <p>Have a business that needs a website? An idea for an application? Tell me what you have in mind and we can work out the next step together.</p>
           <a className="button contact-start-button" href="/contact">
-            Start a project enquiry <span aria-hidden="true">↗</span>
+            Start a project enquiry <ArrowUpRightMark />
           </a>
         </Reveal>
         <Reveal delay={0.12} className="contact-connect-panel">
@@ -553,7 +607,11 @@ export default function Portfolio() {
       <footer className="site-footer">
         <a className="wordmark" href="#home">Onkemetse <span>Khavara</span></a>
         <p>Independent developer · Design, development and software.</p>
-        <a href="#home" className="back-to-top">BACK TO TOP ↑</a>
+        <button type="button" className="replay-intro-link" onClick={replayIntro} aria-label="Replay the opening terminal animation">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-4M5 3v4h4M4 13a8 8 0 0 0 14.9 4M19 21v-4h-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          REPLAY INTRO
+        </button>
+        <a href="#home" className="back-to-top">BACK TO TOP <ArrowUpMark /></a>
         <span className="footer-year">© {new Date().getFullYear()} Onkemetse Khavara</span>
       </footer>
     </main>
