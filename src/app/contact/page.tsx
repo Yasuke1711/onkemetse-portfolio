@@ -112,7 +112,7 @@ export default function ContactPage() {
       <footer className="site-footer contact-page-footer">
         <Link className="wordmark" href="/">Onkemetse <span>Khavara</span></Link>
         <p>Independent developer · Design, development and software.</p>
-        <Link href="/#contact" className="back-to-top">BACK TO PORTFOLIO ↑</Link>
+        <Link href="/#contact" className="back-to-top">BACK TO PORTFOLIO <svg className="button-arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></Link>
         <span className="footer-year">© {new Date().getFullYear()} Onkemetse Khavara</span>
       </footer>
     </main>
