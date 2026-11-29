@@ -18,6 +18,8 @@ type TerminalStep = {
 
 const SESSION_KEY = "okh-terminal-seen-v3";
 
+type MatrixBootProps = { forcePlay?: boolean };
+
 const terminalSteps: TerminalStep[] = [
   {
     cwd: "~",
@@ -70,7 +72,7 @@ const terminalSteps: TerminalStep[] = [
   },
 ];
 
-export default function MatrixBoot() {
+export default function MatrixBoot({ forcePlay = false }: MatrixBootProps) {
   const [visible, setVisible] = useState(true);
   const [lines, setLines] = useState<TerminalLine[]>([]);
   const [activeLineId, setActiveLineId] = useState<number | null>(null);
@@ -98,7 +100,7 @@ export default function MatrixBoot() {
     }
 
     const directSectionLink = Boolean(window.location.hash && window.location.hash !== "#home");
-    if (alreadySeen || reduceMotion || directSectionLink) {
+    if (reduceMotion || (!forcePlay && (alreadySeen || directSectionLink))) {
       setVisible(false);
       return;
     }
