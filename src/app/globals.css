@@ -2667,6 +2667,7 @@ html { scroll-padding-top: 112px; }
     margin: 0;
   }
   .site-header.glass-header .main-nav {
+    display: none;
     position: absolute;
     top: calc(100% + 9px);
     right: 0;
