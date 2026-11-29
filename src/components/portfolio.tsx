@@ -328,6 +328,13 @@ export default function Portfolio() {
   const [activeFilter, setActiveFilter] = useState<(typeof projectFilters)[number]>("All");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [introReplay, setIntroReplay] = useState(0);
+
+  const replayIntro = () => {
+    window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    setIntroReplay((count) => count + 1);
+  };
 
   const filteredProjects = useMemo(() => {
     if (activeFilter === "All") return projects;
@@ -357,7 +364,7 @@ export default function Portfolio() {
 
   return (
     <main>
-      <MatrixBoot />
+      <MatrixBoot key={introReplay} forcePlay={introReplay > 0} />
       <ScrollProgress />
       <header className="site-header glass-header">
         <a className="wordmark" href="#home" aria-label="Onkemetse home" onClick={() => setMobileMenuOpen(false)}>
@@ -597,6 +604,10 @@ export default function Portfolio() {
       <footer className="site-footer">
         <a className="wordmark" href="#home">Onkemetse <span>Khavara</span></a>
         <p>Independent developer · Design, development and software.</p>
+        <button type="button" className="replay-intro-link" onClick={replayIntro} aria-label="Replay the opening terminal animation">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.9-4M5 3v4h4M4 13a8 8 0 0 0 14.9 4M19 21v-4h-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          REPLAY INTRO
+        </button>
         <a href="#home" className="back-to-top">BACK TO TOP <ArrowUpMark /></a>
         <span className="footer-year">© {new Date().getFullYear()} Onkemetse Khavara</span>
       </footer>
