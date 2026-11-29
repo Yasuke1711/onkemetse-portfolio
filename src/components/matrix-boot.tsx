@@ -6,51 +6,66 @@ import { useCallback, useEffect, useRef, useState } from "react";
 type TerminalLine = {
   id: number;
   kind: "command" | "output" | "success";
-  prompt?: string;
+  cwd?: string;
   text: string;
 };
 
 type TerminalStep = {
-  prompt: string;
+  cwd: string;
   command: string;
   output: string[];
 };
 
-const SESSION_KEY = "okh-terminal-seen-v2";
+const SESSION_KEY = "okh-terminal-seen-v3";
 
 const terminalSteps: TerminalStep[] = [
   {
-    prompt: "visitor@onkemetse:~$",
+    cwd: "~",
     command: "whoami",
     output: ["visitor"],
   },
   {
-    prompt: "visitor@onkemetse:~$",
+    cwd: "~",
     command: "pwd",
     output: ["/home/visitor"],
   },
   {
-    prompt: "visitor@onkemetse:~$",
-    command: "ls -la ~/portfolio",
+    cwd: "~",
+    command: "ls --color=auto -lah ~/portfolio",
     output: [
-      "about/      contact/      work/",
-      "systems/    manifest.json   README.md",
+      "total 28K",
+      "drwxr-xr-x  6 visitor visitor 4.0K Nov 29 10:42 .",
+      "drwxr-xr-x  4 visitor visitor 4.0K Nov 29 10:41 ..",
+      "drwxr-xr-x  2 visitor visitor 4.0K Nov 29 10:42 about",
+      "drwxr-xr-x  2 visitor visitor 4.0K Nov 29 10:42 contact",
+      "drwxr-xr-x  2 visitor visitor 4.0K Nov 29 10:42 work",
+      "-rw-r--r--  1 visitor visitor 1.2K Nov 29 10:42 manifest.json",
     ],
   },
   {
-    prompt: "visitor@onkemetse:~$",
+    cwd: "~",
     command: "cd ~/portfolio",
     output: [],
   },
   {
-    prompt: "visitor@onkemetse:~/portfolio$",
-    command: "./open-workspace --profile public --read-only",
+    cwd: "~/portfolio",
+    command: "cat manifest.json",
     output: [
-      "[ ok ] public session confirmed",
-      "[ ok ] read-only access scope enabled",
+      "{",
+      '  "workspace": "onkemetse-portfolio",',
+      '  "access": "public",',
+      '  "mode": "read-only"',
+      "}",
+    ],
+  },
+  {
+    cwd: "~/portfolio",
+    command: "./open-workspace --public --read-only",
+    output: [
+      "[ ok ] public workspace verified",
+      "[ ok ] read-only session established",
       "[ ok ] portfolio index mounted",
-      "[ ok ] project archive ready",
-      "[ ok ] /home/onkemetse/portfolio",
+      "[ ok ] project archive available",
     ],
   },
 ];
@@ -116,6 +131,8 @@ export default function MatrixBoot() {
       timers.push(window.setTimeout(resolve, duration));
     });
 
+    let lineId = 0;
+
     const addOutput = (text: string) => {
       setLines((current) => [
         ...current,
@@ -127,8 +144,6 @@ export default function MatrixBoot() {
       ]);
     };
 
-    let lineId = 0;
-
     const runSession = async () => {
       for (const step of terminalSteps) {
         const commandId = lineId++;
@@ -138,13 +153,13 @@ export default function MatrixBoot() {
           {
             id: commandId,
             kind: "command",
-            prompt: step.prompt,
+            cwd: step.cwd,
             text: "",
           },
         ]);
 
         for (let index = 0; index < step.command.length; index += 1) {
-          await pause(25);
+          await pause(17);
           if (cancelled) return;
 
           const typed = step.command.slice(0, index + 1);
@@ -154,25 +169,25 @@ export default function MatrixBoot() {
         }
 
         setActiveLineId(null);
-        await pause(175);
+        await pause(135);
         if (cancelled) return;
 
         for (const output of step.output) {
           addOutput(output);
-          await pause(output.startsWith("[ ok ]") ? 155 : 85);
+          await pause(output.startsWith("[ ok ]") ? 145 : 62);
           if (cancelled) return;
         }
 
-        await pause(245);
+        await pause(190);
         if (cancelled) return;
       }
 
       setPhase("granted");
-      await pause(1125);
+      await pause(1050);
       if (cancelled) return;
 
       setPhase("revealing");
-      await pause(975);
+      await pause(950);
       if (cancelled) return;
 
       finish();
@@ -230,7 +245,7 @@ export default function MatrixBoot() {
       lastDraw = time;
       drawingContext.fillStyle = "rgba(8, 11, 16, 0.19)";
       drawingContext.fillRect(0, 0, width, height);
-      drawingContext.font = fontSize + "px ui-monospace, SFMono-Regular, Consolas, monospace";
+      drawingContext.font = fontSize + "px JetBrains Mono, Consolas, monospace";
 
       for (let index = 0; index < columns; index += 1) {
         const glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
@@ -282,7 +297,7 @@ export default function MatrixBoot() {
             ref={canvasRef}
             className="matrix-boot-canvas"
             aria-hidden="true"
-            animate={{ opacity: phase === "revealing" ? 0 : 0.2 }}
+            animate={{ opacity: phase === "revealing" ? 0 : 0.16 }}
             transition={{ duration: 0.65, ease: "easeOut" }}
           />
 
@@ -302,25 +317,40 @@ export default function MatrixBoot() {
                 <span />
                 <span />
               </div>
-              <span className="terminal-title">visitor@onkemetse: ~/portfolio</span>
-              <span className="terminal-shell-label">bash</span>
+              <span className="terminal-title">
+                <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <rect x="1.5" y="2" width="13" height="12" rx="2" stroke="currentColor" />
+                  <path d="m4 6 2 2-2 2M8 10h3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                visitor㉿onkemetse: ~/portfolio
+              </span>
+              <span className="terminal-shell-label">zsh</span>
             </div>
 
             <div className="terminal-body" ref={terminalBodyRef}>
-              <div className="terminal-session-label">
-                <span>GNU/Linux shell</span>
-                <span>PUBLIC SESSION / READ-ONLY</span>
-              </div>
-
               <div className="terminal-lines">
                 {lines.map((line) => (
                   <div className={"terminal-line terminal-line-" + line.kind} key={line.id}>
                     {line.kind === "command" && (
-                      <span className="terminal-prompt">{line.prompt}</span>
+                      <>
+                        <div className="terminal-prompt-top">
+                          <span>┌──(</span>
+                          <b>visitor㉿onkemetse</b>
+                          <span>)-[</span>
+                          <em>{line.cwd}</em>
+                          <span>]</span>
+                        </div>
+                        <div className="terminal-command-row">
+                          <span className="terminal-prompt-bottom">└─$</span>
+                          <span className="terminal-line-text">{line.text}</span>
+                          {line.id === activeLineId && (
+                            <span className="terminal-caret" aria-hidden="true" />
+                          )}
+                        </div>
+                      </>
                     )}
-                    <span className="terminal-line-text">{line.text}</span>
-                    {line.id === activeLineId && (
-                      <span className="terminal-caret" aria-hidden="true" />
+                    {line.kind !== "command" && (
+                      <span className="terminal-line-text">{line.text}</span>
                     )}
                   </div>
                 ))}
@@ -341,9 +371,9 @@ export default function MatrixBoot() {
             </div>
 
             <div className="terminal-statusbar">
-              <span><i /> connection established</span>
-              <span>visitor / read-only</span>
-              <span>OKH</span>
+              <span><i /> visitor@onkemetse</span>
+              <span>~/portfolio</span>
+              <span>UTF-8</span>
             </div>
           </motion.div>
 
