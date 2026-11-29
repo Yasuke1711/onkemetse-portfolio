@@ -195,6 +195,7 @@ export default function MatrixBoot() {
     const targetCanvas = canvas as HTMLCanvasElement;
     const context = targetCanvas.getContext("2d", { alpha: false });
     if (!context) return;
+    const drawingContext = context as CanvasRenderingContext2D;
 
     const glyphs = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ{}[]<>/\\=+-_*";
     const fontSize = 14;
@@ -214,11 +215,11 @@ export default function MatrixBoot() {
       targetCanvas.height = Math.round(height * dpr);
       targetCanvas.style.width = width + "px";
       targetCanvas.style.height = height + "px";
-      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawingContext.setTransform(dpr, 0, 0, dpr, 0, 0);
       columns = Math.ceil(width / (fontSize * density));
       drops = Array.from({ length: columns }, () => Math.random() * -35);
-      context.fillStyle = "#080b10";
-      context.fillRect(0, 0, width, height);
+      drawingContext.fillStyle = "#080b10";
+      drawingContext.fillRect(0, 0, width, height);
     }
 
     function draw(time: number) {
@@ -227,16 +228,16 @@ export default function MatrixBoot() {
         return;
       }
       lastDraw = time;
-      context.fillStyle = "rgba(8, 11, 16, 0.19)";
-      context.fillRect(0, 0, width, height);
-      context.font = fontSize + "px ui-monospace, SFMono-Regular, Consolas, monospace";
+      drawingContext.fillStyle = "rgba(8, 11, 16, 0.19)";
+      drawingContext.fillRect(0, 0, width, height);
+      drawingContext.font = fontSize + "px ui-monospace, SFMono-Regular, Consolas, monospace";
 
       for (let index = 0; index < columns; index += 1) {
         const glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
         const x = index * fontSize * density;
         const y = drops[index] * fontSize;
-        context.fillStyle = "rgba(127, 165, 132, " + (0.08 + Math.random() * 0.12).toFixed(2) + ")";
-        context.fillText(glyph, x, y);
+        drawingContext.fillStyle = "rgba(127, 165, 132, " + (0.08 + Math.random() * 0.12).toFixed(2) + ")";
+        drawingContext.fillText(glyph, x, y);
 
         if (y > height && Math.random() > 0.982) drops[index] = Math.random() * -22;
         else drops[index] += 0.3 + Math.random() * 0.35;
@@ -252,7 +253,7 @@ export default function MatrixBoot() {
     return () => {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", resize);
-      context.clearRect(0, 0, width, height);
+      drawingContext.clearRect(0, 0, width, height);
     };
   }, [visible, reduceMotion]);
 
