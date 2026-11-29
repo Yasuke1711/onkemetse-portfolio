@@ -35,7 +35,7 @@ const packages = [
 export default function ContactPage() {
   return (
     <main className="contact-page">
-      <header className="site-header contact-page-header">
+      <header className="site-header glass-header contact-page-header">
         <Link className="wordmark" href="/" aria-label="Onkemetse home">
           Onkemetse <span>Khavara</span>
         </Link>
