@@ -3039,13 +3039,8 @@ html { scroll-padding-top: 112px; }
   .contact-connect-panel { padding: 23px 19px; border-radius: 22px; }
   .contact-page-aside { position: static; }
   .contact-page-form { padding: 22px 17px; border-radius: 22px; }
-  .matrix-boot-console { padding: 25px 20px; border-radius: 20px; }
-  .matrix-boot-terminal { grid-template-columns: 1fr auto; }
-  .matrix-boot-prompt { grid-column: 1 / -1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .matrix-boot-led,
-  .matrix-boot-cursor { animation: none; }
   .matrix-boot { display: none !important; }
   .timeline-item, .contact-connect-panel .social-link, .contact-connect-panel .email-link { transition: none; }
 }
