@@ -42,8 +42,8 @@ export default function ContactPage() {
         <nav className="main-nav contact-page-nav" aria-label="Main navigation">
           <Link className="nav-link" href="/#home">Home</Link>
           <Link className="nav-link" href="/#about">About</Link>
-          <Link className="nav-link" href="/#work">Work</Link>
-          <Link className="nav-link" href="/#skills">Skills</Link>
+          <Link className="nav-link" href="/#services">Services</Link>
+          <Link className="nav-link" href="/#work">Portfolio</Link>
           <span className="nav-link nav-link-active" aria-current="page">Contact</span>
         </nav>
         <Link className="header-cta" href="/#contact">Back to portfolio</Link>
