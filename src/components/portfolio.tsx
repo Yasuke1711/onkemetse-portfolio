@@ -27,7 +27,7 @@ const navItems = [
   { label: "About", href: "#about" },
   { label: "Services", href: "#services" },
   { label: "Portfolio", href: "#work" },
-  { label: "Contact", href: "#contact" },
+  { label: "Contact", href: "/contact" },
 ];
 
 const languages = [
@@ -350,7 +350,10 @@ export default function Portfolio() {
   }, [activeFilter, filteredProjects]);
 
   useEffect(() => {
-    const sections = navItems.map((item) => document.querySelector(item.href)).filter(Boolean) as Element[];
+    const sections = navItems
+      .filter((item) => item.href.startsWith("#"))
+      .map((item) => document.querySelector(item.href))
+      .filter(Boolean) as Element[];
     const observer = new IntersectionObserver(
       (entries) => {
         const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
@@ -375,12 +378,12 @@ export default function Portfolio() {
             <a
               key={item.href}
               href={item.href}
-              className={activeSection === item.href.slice(1) ? "nav-link nav-link-active" : "nav-link"}
+              className={item.href.startsWith("#") && activeSection === item.href.slice(1) ? "nav-link nav-link-active" : "nav-link"}
               onClick={() => setMobileMenuOpen(false)}
             >{item.label}</a>
           ))}
         </nav>
-        <a className="header-cta" href="#contact">Let&apos;s talk</a>
+        <a className="header-cta" href="/contact">Let&apos;s talk</a>
         <button className="mobile-menu-button" type="button" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>
           <span /><span />
         </button>
