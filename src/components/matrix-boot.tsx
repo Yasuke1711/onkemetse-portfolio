@@ -49,6 +49,8 @@ export default function MatrixBoot() {
     const finish = () => {
       if (dismissed) return;
       dismissed = true;
+      timers.forEach(window.clearTimeout);
+      timers.length = 0;
       try {
         sessionStorage.setItem("okh-boot-seen", "1");
       } catch {
