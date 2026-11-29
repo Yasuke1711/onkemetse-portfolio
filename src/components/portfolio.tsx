@@ -65,6 +65,14 @@ function MailMark() {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.8"/><path d="m4 7 8 6 8-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
 
+function ArrowUpRightMark() {
+  return <svg className="button-arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
+
+function ArrowUpMark() {
+  return <svg className="button-arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>;
+}
+
 function Reveal({ children, delay = 0, className = "", id }: { children: ReactNode; delay?: number; className?: string; id?: string }) {
   const reduceMotion = useReducedMotion();
   return (
@@ -445,7 +453,7 @@ export default function Portfolio() {
             <p>My interests continue beyond application development into AI architecture, persistent memory, computational intelligence and robotics. M.A.R.K. is one expression of that curiosity: an independent research concept for an AI research and engineering companion.</p>
             <div className="about-actions">
               <a className="text-link text-link-blue" href="#skills">Explore my toolkit</a>
-              <a className="button button-outline" href="/cv">View CV <span aria-hidden="true">↗</span></a>
+              <a className="button button-outline" href="/cv">View CV <ArrowUpRightMark /></a>
             </div>
           </Reveal>
           <Reveal delay={0.12} className="timeline-card">
@@ -567,7 +575,7 @@ export default function Portfolio() {
           <h2>Let&apos;s make<br /><em>something useful.</em></h2>
           <p>Have a business that needs a website? An idea for an application? Tell me what you have in mind and we can work out the next step together.</p>
           <a className="button contact-start-button" href="/contact">
-            Start a project enquiry <span aria-hidden="true">↗</span>
+            Start a project enquiry <ArrowUpRightMark />
           </a>
         </Reveal>
         <Reveal delay={0.12} className="contact-connect-panel">
@@ -589,7 +597,7 @@ export default function Portfolio() {
       <footer className="site-footer">
         <a className="wordmark" href="#home">Onkemetse <span>Khavara</span></a>
         <p>Independent developer · Design, development and software.</p>
-        <a href="#home" className="back-to-top">BACK TO TOP ↑</a>
+        <a href="#home" className="back-to-top">BACK TO TOP <ArrowUpMark /></a>
         <span className="footer-year">© {new Date().getFullYear()} Onkemetse Khavara</span>
       </footer>
     </main>
