@@ -166,7 +166,7 @@ export default function CVPage() {
 
         <Section title="Research interests & academic direction">
           <p>
-            Nanoscience and nanotechnology, nanomaterials, computational modelling, quantum technologies, energy-efficient systems and intelligent robotics. Long-term academic goal: pursue PhD-level research in nanoscience or nanotechnology, with particular interest in the foundations that could support intelligent, self-reconfiguring robotic systems.
+            Nanoscience and nanotechnology, computational modelling, quantum technologies and the broader foundations that support intelligent robotic systems. Long-term academic goal: pursue PhD-level research in nanoscience or nanotechnology.
           </p>
         </Section>
 
