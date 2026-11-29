@@ -98,10 +98,10 @@ export default function MatrixBoot() {
     function resize() {
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      canvas.style.width = width + "px";
-      canvas.style.height = height + "px";
+      canvas!.width = Math.round(width * dpr);
+      canvas!.height = Math.round(height * dpr);
+      canvas!.style.width = width + "px";
+      canvas!.style.height = height + "px";
       context!.setTransform(dpr, 0, 0, dpr, 0, 0);
       columns = Math.ceil(width / (fontSize * density));
       drops = Array.from({ length: columns }, () => Math.random() * -45);
