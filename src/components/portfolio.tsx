@@ -25,8 +25,8 @@ const currencies: CurrencyOption[] = [
 const navItems = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
+  { label: "Services", href: "#services" },
   { label: "Portfolio", href: "#work" },
-  { label: "Skills", href: "#skills" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -65,10 +65,11 @@ function MailMark() {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.8"/><path d="m4 7 8 6 8-6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>;
 }
 
-function Reveal({ children, delay = 0, className = "" }: { children: ReactNode; delay?: number; className?: string }) {
+function Reveal({ children, delay = 0, className = "", id }: { children: ReactNode; delay?: number; className?: string; id?: string }) {
   const reduceMotion = useReducedMotion();
   return (
     <motion.div
+      id={id}
       className={className}
       initial={reduceMotion ? false : { opacity: 0, y: 34, filter: "blur(7px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -518,7 +519,7 @@ export default function Portfolio() {
             </motion.div>
           </>
         )}
-        <Reveal className="pricing-section">
+        <Reveal id="services" className="pricing-section">
           <div className="pricing-title-row"><div><p className="eyebrow">WORKING TOGETHER</p><h2>Good work.<br /><em>Clear expectations.</em></h2></div><p>Starting prices for small and growing businesses. Tell me what you&apos;re trying to build and I&apos;ll help shape the right scope.</p></div>
           <CurrencyPricing />
         </Reveal>
