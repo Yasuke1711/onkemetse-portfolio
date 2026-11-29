@@ -3,35 +3,81 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const bootMessages = [
-  "WAKING THE WORKSPACE",
-  "INDEXING PROJECT DIRECTORIES",
-  "MOUNTING CREATIVE SYSTEMS",
-  "ESTABLISHING SECURE CONNECTION",
-  "ACCESS GRANTED",
+type TerminalLine = {
+  id: number;
+  kind: "command" | "output" | "success";
+  prompt?: string;
+  text: string;
+};
+
+type TerminalStep = {
+  prompt: string;
+  command: string;
+  output: string[];
+};
+
+const SESSION_KEY = "okh-terminal-seen-v2";
+
+const terminalSteps: TerminalStep[] = [
+  {
+    prompt: "visitor@onkemetse:~$",
+    command: "whoami",
+    output: ["visitor"],
+  },
+  {
+    prompt: "visitor@onkemetse:~$",
+    command: "pwd",
+    output: ["/home/visitor"],
+  },
+  {
+    prompt: "visitor@onkemetse:~$",
+    command: "ls -la ~/portfolio",
+    output: [
+      "about/      contact/      work/",
+      "systems/    manifest.json   README.md",
+    ],
+  },
+  {
+    prompt: "visitor@onkemetse:~$",
+    command: "cd ~/portfolio",
+    output: [],
+  },
+  {
+    prompt: "visitor@onkemetse:~/portfolio$",
+    command: "./open-workspace --profile public --read-only",
+    output: [
+      "[ ok ] public session confirmed",
+      "[ ok ] read-only access scope enabled",
+      "[ ok ] portfolio index mounted",
+      "[ ok ] project archive ready",
+      "[ ok ] /home/onkemetse/portfolio",
+    ],
+  },
 ];
 
 export default function MatrixBoot() {
   const [visible, setVisible] = useState(true);
-  const [messageIndex, setMessageIndex] = useState(0);
+  const [lines, setLines] = useState<TerminalLine[]>([]);
+  const [activeLineId, setActiveLineId] = useState<number | null>(null);
+  const [phase, setPhase] = useState<"running" | "granted" | "revealing">("running");
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const skipSequence = useRef<(() => void) | null>(null);
+  const terminalBodyRef = useRef<HTMLDivElement>(null);
+  const cancelSequence = useRef<(() => void) | null>(null);
   const reduceMotion = useReducedMotion();
 
   const dismiss = useCallback(() => {
     try {
-      sessionStorage.setItem("okh-boot-seen", "1");
+      sessionStorage.setItem(SESSION_KEY, "1");
     } catch {
       // The intro is decorative. Storage restrictions must never block the site.
     }
-    skipSequence.current?.();
-    setVisible(false);
+    cancelSequence.current?.();
   }, []);
 
   useEffect(() => {
     let alreadySeen = false;
     try {
-      alreadySeen = sessionStorage.getItem("okh-boot-seen") === "1";
+      alreadySeen = sessionStorage.getItem(SESSION_KEY) === "1";
     } catch {
       alreadySeen = false;
     }
@@ -43,37 +89,102 @@ export default function MatrixBoot() {
     }
 
     document.body.classList.add("matrix-boot-lock");
-    let dismissed = false;
+
+    let cancelled = false;
     const timers: number[] = [];
 
     const finish = () => {
-      if (dismissed) return;
-      dismissed = true;
+      if (cancelled) return;
+      cancelled = true;
       timers.forEach(window.clearTimeout);
       timers.length = 0;
+      cancelSequence.current = null;
+
       try {
-        sessionStorage.setItem("okh-boot-seen", "1");
+        sessionStorage.setItem(SESSION_KEY, "1");
       } catch {
         // Continue without session storage.
       }
-      setVisible(false);
+
       document.body.classList.remove("matrix-boot-lock");
+      setVisible(false);
     };
 
-    skipSequence.current = finish;
+    cancelSequence.current = finish;
 
-    bootMessages.forEach((message, index) => {
-      timers.push(window.setTimeout(() => {
-        setMessageIndex(index);
-      }, 320 + index * 690));
+    const pause = (duration: number) => new Promise<void>((resolve) => {
+      timers.push(window.setTimeout(resolve, duration));
     });
 
-    timers.push(window.setTimeout(finish, 4250));
+    const addOutput = (text: string) => {
+      setLines((current) => [
+        ...current,
+        {
+          id: lineId++,
+          kind: text.startsWith("[ ok ]") ? "success" : "output",
+          text,
+        },
+      ]);
+    };
+
+    let lineId = 0;
+
+    const runSession = async () => {
+      for (const step of terminalSteps) {
+        const commandId = lineId++;
+        setActiveLineId(commandId);
+        setLines((current) => [
+          ...current,
+          {
+            id: commandId,
+            kind: "command",
+            prompt: step.prompt,
+            text: "",
+          },
+        ]);
+
+        for (let index = 0; index < step.command.length; index += 1) {
+          await pause(25);
+          if (cancelled) return;
+
+          const typed = step.command.slice(0, index + 1);
+          setLines((current) => current.map((line) => (
+            line.id === commandId ? { ...line, text: typed } : line
+          )));
+        }
+
+        setActiveLineId(null);
+        await pause(175);
+        if (cancelled) return;
+
+        for (const output of step.output) {
+          addOutput(output);
+          await pause(output.startsWith("[ ok ]") ? 155 : 85);
+          if (cancelled) return;
+        }
+
+        await pause(245);
+        if (cancelled) return;
+      }
+
+      setPhase("granted");
+      await pause(1125);
+      if (cancelled) return;
+
+      setPhase("revealing");
+      await pause(975);
+      if (cancelled) return;
+
+      finish();
+    };
+
+    void runSession();
 
     return () => {
+      cancelled = true;
       timers.forEach(window.clearTimeout);
       document.body.classList.remove("matrix-boot-lock");
-      skipSequence.current = null;
+      cancelSequence.current = null;
     };
   }, [reduceMotion]);
 
@@ -81,12 +192,13 @@ export default function MatrixBoot() {
     const canvas = canvasRef.current;
     if (!visible || reduceMotion || !canvas) return;
 
-    const context = canvas.getContext("2d", { alpha: false });
+    const targetCanvas = canvas as HTMLCanvasElement;
+    const context = targetCanvas.getContext("2d", { alpha: false });
     if (!context) return;
 
-    const glyphs = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ{}[]<>/\\\\=+-_*";
-    const fontSize = 15;
-    const density = window.innerWidth < 700 ? 1.65 : 1.25;
+    const glyphs = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ{}[]<>/\\=+-_*";
+    const fontSize = 14;
+    const density = window.innerWidth < 700 ? 2.35 : 2.05;
     let width = 0;
     let height = 0;
     let columns = 0;
@@ -98,39 +210,36 @@ export default function MatrixBoot() {
     function resize() {
       width = window.innerWidth;
       height = window.innerHeight;
-      canvas!.width = Math.round(width * dpr);
-      canvas!.height = Math.round(height * dpr);
-      canvas!.style.width = width + "px";
-      canvas!.style.height = height + "px";
-      context!.setTransform(dpr, 0, 0, dpr, 0, 0);
+      targetCanvas.width = Math.round(width * dpr);
+      targetCanvas.height = Math.round(height * dpr);
+      targetCanvas.style.width = width + "px";
+      targetCanvas.style.height = height + "px";
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
       columns = Math.ceil(width / (fontSize * density));
-      drops = Array.from({ length: columns }, () => Math.random() * -45);
-      context!.fillStyle = "#050a09";
-      context!.fillRect(0, 0, width, height);
+      drops = Array.from({ length: columns }, () => Math.random() * -35);
+      context.fillStyle = "#080b10";
+      context.fillRect(0, 0, width, height);
     }
 
     function draw(time: number) {
-      if (time - lastDraw < 36) {
+      if (time - lastDraw < 48) {
         frame = window.requestAnimationFrame(draw);
         return;
       }
       lastDraw = time;
-      context!.fillStyle = "rgba(3, 8, 7, 0.115)";
-      context!.fillRect(0, 0, width, height);
-      context!.font = fontSize + "px ui-monospace, SFMono-Regular, Consolas, monospace";
+      context.fillStyle = "rgba(8, 11, 16, 0.19)";
+      context.fillRect(0, 0, width, height);
+      context.font = fontSize + "px ui-monospace, SFMono-Regular, Consolas, monospace";
 
-      for (let i = 0; i < columns; i += 1) {
+      for (let index = 0; index < columns; index += 1) {
         const glyph = glyphs[Math.floor(Math.random() * glyphs.length)];
-        const x = i * fontSize * density;
-        const y = drops[i] * fontSize;
-        const bright = Math.random() > 0.972;
-        context!.fillStyle = bright
-          ? "rgba(213, 255, 225, 0.95)"
-          : "rgba(75, 208, 135, " + (0.2 + Math.random() * 0.58).toFixed(2) + ")";
-        context!.fillText(glyph, x, y);
+        const x = index * fontSize * density;
+        const y = drops[index] * fontSize;
+        context.fillStyle = "rgba(127, 165, 132, " + (0.08 + Math.random() * 0.12).toFixed(2) + ")";
+        context.fillText(glyph, x, y);
 
-        if (y > height && Math.random() > 0.978) drops[i] = Math.random() * -24;
-        else drops[i] += 0.34 + Math.random() * 0.42;
+        if (y > height && Math.random() > 0.982) drops[index] = Math.random() * -22;
+        else drops[index] += 0.3 + Math.random() * 0.35;
       }
 
       frame = window.requestAnimationFrame(draw);
@@ -147,6 +256,11 @@ export default function MatrixBoot() {
     };
   }, [visible, reduceMotion]);
 
+  useEffect(() => {
+    const terminalBody = terminalBodyRef.current;
+    if (terminalBody) terminalBody.scrollTop = terminalBody.scrollHeight;
+  }, [lines, phase]);
+
   return (
     <AnimatePresence>
       {visible && !reduceMotion && (
@@ -154,53 +268,86 @@ export default function MatrixBoot() {
           className="matrix-boot"
           role="status"
           aria-live="polite"
-          aria-label="Portfolio loading sequence"
-          initial={{ opacity: 1 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0, filter: "blur(5px)", scale: 1.025 }}
-          transition={{ duration: 0.82, ease: [0.76, 0, 0.24, 1] }}
+          aria-label="Opening the public portfolio workspace"
+          initial={{ opacity: 1, backgroundColor: "#080b10" }}
+          animate={{
+            opacity: 1,
+            backgroundColor: phase === "revealing" ? "#f3f5fa" : "#080b10",
+          }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: phase === "revealing" ? 1.05 : 0.2, ease: [0.76, 0, 0.24, 1] }}
         >
-          <canvas ref={canvasRef} className="matrix-boot-canvas" aria-hidden="true" />
-          <div className="matrix-boot-shade" aria-hidden="true" />
-          <div className="matrix-boot-grid" aria-hidden="true" />
+          <motion.canvas
+            ref={canvasRef}
+            className="matrix-boot-canvas"
+            aria-hidden="true"
+            animate={{ opacity: phase === "revealing" ? 0 : 0.2 }}
+            transition={{ duration: 0.65, ease: "easeOut" }}
+          />
 
           <motion.div
-            className="matrix-boot-console"
-            initial={{ opacity: 0, y: 18, filter: "blur(5px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-            transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="terminal-window"
+            initial={{ opacity: 0, y: 16, scale: 0.99 }}
+            animate={{
+              opacity: phase === "revealing" ? 0 : 1,
+              y: phase === "revealing" ? -12 : 0,
+              scale: phase === "revealing" ? 0.985 : 1,
+            }}
+            transition={{ duration: phase === "revealing" ? 0.7 : 0.55, ease: [0.22, 1, 0.36, 1] }}
           >
-            <div className="matrix-boot-brand">
-              <span className="matrix-boot-led" />
-              OKH <span>/</span> INDEPENDENT SYSTEMS
+            <div className="terminal-titlebar">
+              <div className="terminal-window-controls" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </div>
+              <span className="terminal-title">visitor@onkemetse: ~/portfolio</span>
+              <span className="terminal-shell-label">bash</span>
             </div>
-            <p className="matrix-boot-overline">PERSONAL WORKSPACE · BOTSWANA</p>
-            <h2>
-              {messageIndex === bootMessages.length - 1 ? "ACCESS GRANTED" : "SYSTEM INITIALIZING"}
-              <span className="matrix-boot-cursor" aria-hidden="true">_</span>
-            </h2>
-            <div className="matrix-boot-terminal">
-              <span className="matrix-boot-prompt">root@onkemetse:~$</span>
-              <span>{bootMessages[messageIndex]}</span>
-              <span className="matrix-boot-check" aria-hidden="true">
-                {messageIndex === bootMessages.length - 1 ? "✓" : "···"}
-              </span>
+
+            <div className="terminal-body" ref={terminalBodyRef}>
+              <div className="terminal-session-label">
+                <span>GNU/Linux shell</span>
+                <span>PUBLIC SESSION / READ-ONLY</span>
+              </div>
+
+              <div className="terminal-lines">
+                {lines.map((line) => (
+                  <div className={"terminal-line terminal-line-" + line.kind} key={line.id}>
+                    {line.kind === "command" && (
+                      <span className="terminal-prompt">{line.prompt}</span>
+                    )}
+                    <span className="terminal-line-text">{line.text}</span>
+                    {line.id === activeLineId && (
+                      <span className="terminal-caret" aria-hidden="true" />
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {phase !== "running" && (
+                <motion.div
+                  className="terminal-access"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.38, ease: "easeOut" }}
+                >
+                  <span>SESSION COMPLETE</span>
+                  <strong>ACCESS GRANTED</strong>
+                  <small>Opening public workspace...</small>
+                </motion.div>
+              )}
             </div>
-            <div className="matrix-boot-progress" aria-hidden="true">
-              <motion.span
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: (messageIndex + 1) / bootMessages.length }}
-                transition={{ duration: 0.46, ease: "easeOut" }}
-              />
-            </div>
-            <div className="matrix-boot-foot">
-              <span>BUILDING SOMETHING BETTER</span>
-              <span>{String(messageIndex + 1).padStart(2, "0")} / 05</span>
+
+            <div className="terminal-statusbar">
+              <span><i /> connection established</span>
+              <span>visitor / read-only</span>
+              <span>OKH</span>
             </div>
           </motion.div>
 
           <button className="matrix-boot-skip" type="button" onClick={dismiss}>
-            Skip intro <span aria-hidden="true">↗</span>
+            Skip intro
           </button>
         </motion.div>
       )}
