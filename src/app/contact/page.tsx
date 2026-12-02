@@ -27,7 +27,7 @@ export default function ContactPage() {
           <Link className="nav-link" href="/#home">Home</Link>
           <Link className="nav-link" href="/#about">About</Link>
           <Link className="nav-link" href="/services">Services</Link>
-          <Link className="nav-link" href="/#work">Portfolio</Link>
+          <Link className="nav-link" href="/portfolio">Portfolio</Link>
           <span className="nav-link nav-link-active" aria-current="page">Contact</span>
         </nav>
         <CurrencySelector />
@@ -37,7 +37,7 @@ export default function ContactPage() {
             <Link href="/">Home</Link>
             <Link href="/#about">About</Link>
             <Link href="/services">Services</Link>
-            <Link href="/#work">Portfolio</Link>
+            <Link href="/portfolio">Portfolio</Link>
             <Link href="/contact">Contact</Link>
           </div>
         </details>

@@ -25,7 +25,7 @@ export default function ServicesPage() {
           <Link className="nav-link" href="/">Home</Link>
           <Link className="nav-link" href="/#about">About</Link>
           <span className="nav-link nav-link-active" aria-current="page">Services</span>
-          <Link className="nav-link" href="/#work">Portfolio</Link>
+          <Link className="nav-link" href="/portfolio">Portfolio</Link>
           <Link className="nav-link" href="/contact">Contact</Link>
         </nav>
         <CurrencySelector />
@@ -35,7 +35,7 @@ export default function ServicesPage() {
             <Link href="/">Home</Link>
             <Link href="/#about">About</Link>
             <Link href="/services">Services</Link>
-            <Link href="/#work">Portfolio</Link>
+            <Link href="/portfolio">Portfolio</Link>
             <Link href="/contact">Contact</Link>
           </div>
         </details>

@@ -68,7 +68,7 @@ src/
 
 ## Design direction
 
-The portfolio includes Home, About, Work, Services, Skills, Contact and Project Terms routes. The Services page carries service descriptions, website starting prices, the project process and payment overview; the Contact route remains a separate multi-step project enquiry. Currency preference is shared across routes and persisted between visits.
+The portfolio includes Home, About, Portfolio, Services, Skills, Contact and Project Terms routes. The homepage shows a compact selection of featured projects, while `/portfolio` contains the full filtered collection and individual case-study links. The Services page carries service descriptions, website starting prices, the project process and payment overview; the Contact route remains a separate multi-step project enquiry. Currency preference is shared across routes and persisted between visits.
 
 ## Phase two additions
 

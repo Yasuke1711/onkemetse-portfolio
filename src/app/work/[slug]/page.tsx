@@ -117,10 +117,10 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         <Link href="/" className="case-wordmark">Onkemetse <span>Khavara</span></Link>
         <Link href="/services" className="case-services-link">Services</Link>
         <CurrencySelector />
-        <Link href="/#work" className="case-back-link">Back to selected work</Link>
+        <Link href="/portfolio" className="case-back-link">Back to portfolio</Link>
       </header>
       <section className="case-hero shell">
-        <div className="case-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/#work">Work</Link><span>/</span><span>{study.title}</span></div>
+        <div className="case-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/portfolio">Portfolio</Link><span>/</span><span>{study.title}</span></div>
         <div className="case-hero-copy">
           <p className="case-eyebrow">{study.label} <span>·</span> {study.year}</p>
           <h1>{study.title}</h1>
@@ -187,7 +187,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       <footer className="case-footer shell">
         <Link href="/" className="case-wordmark">Onkemetse <span>Khavara</span></Link>
         <p>Independent developer · Botswana</p>
-        <Link href="/#work">Back to portfolio</Link>
+        <Link href="/portfolio">Back to portfolio</Link>
       </footer>
     </main>
   );
