@@ -259,9 +259,7 @@ export const projects: Project[] = [
 ];
 
 export const projectFilters = [
-  "All",
-  "Selected work",
-  "Website concepts",
+  "All concepts",
   "Hospitality",
   "Restaurants",
   "Retail",
