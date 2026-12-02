@@ -149,14 +149,15 @@ export function FeaturedWorkPreview() {
           <p className="eyebrow">SELECTED WORK</p>
           <h2>A few projects.<br /><em>Different directions.</em></h2>
         </div>
-        <div className="selected-work-intro">
-          <p className="section-intro">
-            Three featured projects, each with a different brief and direction. The wider collection of independent website concepts has its own space to explore.
-          </p>
-          <a className="button button-dark" href="/portfolio">Explore website concepts <span aria-hidden="true">↗</span></a>
-        </div>
       </div>
       <ProjectRail items={featuredProjects} />
+      <div className="selected-work-footer">
+        <div>
+          <p className="eyebrow">THE WIDER COLLECTION</p>
+          <p>Independent website concepts across different industries.</p>
+        </div>
+        <a className="button button-dark" href="/portfolio">Explore website concepts <span aria-hidden="true">↗</span></a>
+      </div>
     </section>
   );
 }
