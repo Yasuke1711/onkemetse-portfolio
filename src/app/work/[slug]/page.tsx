@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import "../../case-studies.css";
+import { CurrencySelector } from "@/components/currency-provider";
 
 type Study = {
   slug: string; title: string; label: string; subtitle: string; year: string;
@@ -46,7 +47,7 @@ const studies: Record<string, Study> = {
     image: "/images/project-captures/grand-house-website-capture.avif",
     imageAlt: "Desktop screenshot of The Grand House website homepage",
     imageNote: "Website capture from this fictional hotel concept. Property details and rates are illustrative.",
-    summary: "The Grand House explores the P6,000 business website tier: a richer multi-page presentation with room discovery, dining, a local area guide and a guided booking-enquiry journey.",
+    summary: "The Grand House explores the business website tier: a richer multi-page presentation with room discovery, dining, a local area guide and a guided booking-enquiry journey.",
     context: "A hotel website needs to help someone decide whether the property suits their trip before asking them to enquire. The concept organises the experience around the stay itself, with a clear path from discovering a room to reviewing an enquiry.",
     contributions: [
       "Created a distinct boutique-hotel identity using a restrained charcoal, olive, cream and brass palette.",
@@ -71,7 +72,7 @@ const studies: Record<string, Study> = {
     image: "/images/project-captures/little-acacia-website-capture.avif",
     imageAlt: "Desktop screenshot of the Little Acacia Guest House website homepage",
     imageNote: "Website capture from this fictional guest-house concept. No final property location has been selected.",
-    summary: "Little Acacia represents the P9,000+ custom flagship direction: a carefully art-directed, multi-page guest experience with dedicated accommodation, dining, house, experiences and availability sections.",
+    summary: "Little Acacia represents the custom flagship direction: a carefully art-directed, multi-page guest experience with dedicated accommodation, dining, house, experiences and availability sections.",
     context: "The brief was to create something more considered than a conventional guest-house template. The site borrows the discipline of luxury hospitality design while giving the concept its own botanical identity, warmer editorial voice and distinct Southern African atmosphere.",
     contributions: [
       "Developed a custom visual system using deep forest green, warm paper, cream, muted brass and sand, paired with Cormorant Garamond and Jost.",
@@ -114,10 +115,12 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
     <main className={`case-study-page case-study-${study.slug}`}>
       <header className="case-study-nav">
         <Link href="/" className="case-wordmark">Onkemetse <span>Khavara</span></Link>
-        <Link href="/#work" className="case-back-link">Back to selected work</Link>
+        <Link href="/services" className="case-services-link">Services</Link>
+        <CurrencySelector />
+        <Link href="/portfolio" className="case-back-link">Back to portfolio</Link>
       </header>
       <section className="case-hero shell">
-        <div className="case-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/#work">Work</Link><span>/</span><span>{study.title}</span></div>
+        <div className="case-breadcrumb"><Link href="/">Home</Link><span>/</span><Link href="/portfolio">Portfolio</Link><span>/</span><span>{study.title}</span></div>
         <div className="case-hero-copy">
           <p className="case-eyebrow">{study.label} <span>·</span> {study.year}</p>
           <h1>{study.title}</h1>
@@ -184,7 +187,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       <footer className="case-footer shell">
         <Link href="/" className="case-wordmark">Onkemetse <span>Khavara</span></Link>
         <p>Independent developer · Botswana</p>
-        <Link href="/#work">Back to portfolio</Link>
+        <Link href="/portfolio">Back to portfolio</Link>
       </footer>
     </main>
   );

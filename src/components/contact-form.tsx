@@ -2,6 +2,7 @@
 
 import { ValidationError, useForm } from "@formspree/react";
 import { useRef, useState } from "react";
+import { useCurrency } from "@/components/currency-provider";
 
 const FORMSPREE_FORM_ID = "mbgoekge";
 const formSteps = ["Details", "Project", "Package", "Scope", "Timing"];
@@ -10,6 +11,13 @@ export default function ContactForm() {
   const [state, handleSubmit, reset] = useForm(FORMSPREE_FORM_ID);
   const [step, setStep] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
+  const { currency, formatPrice, formatRange, rateDate } = useCurrency();
+
+  const displayStartingPrice = (amount: number) => {
+    const price = formatPrice(amount);
+    if (price === "Rate unavailable" || price === "Converting…" || price.toLowerCase().includes("request")) return price;
+    return price + "+";
+  };
 
   const moveNext = () => {
     const currentSection = formRef.current?.querySelector<HTMLElement>(`[data-form-step="${step}"]`);
@@ -57,6 +65,9 @@ export default function ContactForm() {
 
   return (
     <form className="contact-form" ref={formRef} onSubmit={handleSubmit}>
+      <input type="hidden" name="displayCurrency" value={currency} />
+      <input type="hidden" name="baseCurrency" value="BWP" />
+      <input type="hidden" name="exchangeRateUpdated" value={rateDate ?? "Unavailable"} />
       <div className="form-progress" aria-label={`Project enquiry step ${step + 1} of ${formSteps.length}`}>
         <div className="form-progress-heading">
           <span className="form-progress-kicker">PROJECT INTAKE</span>
@@ -179,30 +190,30 @@ export default function ContactForm() {
           <span className="form-section-number">03</span>
           <div>
             <h3 id="enquiry-package-heading">Choose a starting package</h3>
-            <p>These are starting prices in Botswana pula. The final quote depends on the agreed scope.</p>
+            <p>These are starting prices displayed in {currency}. Botswana pula remains the base currency; the final quote depends on the agreed scope.</p>
           </div>
         </div>
         <fieldset className="form-choice-fieldset">
           <legend className="form-visually-hidden">Which package are you interested in?</legend>
           <div className="package-options">
             <label className="package-option">
-              <input type="radio" name="package" value="Starter — from P2,500+" required />
+              <input type="radio" name="package" value={"Starter — base P2,500+ BWP; indicative " + displayStartingPrice(2500) + " " + currency} required />
               <span className="package-option-content">
-                <span className="package-option-top"><b>Starter</b><strong>From P2,500+</strong></span>
+                <span className="package-option-top"><b>Starter</b><strong>From {displayStartingPrice(2500)}</strong></span>
                 <span className="package-option-description">A focused, professional website for a small business.</span>
               </span>
             </label>
             <label className="package-option">
-              <input type="radio" name="package" value="Business — from P6,000+" />
+              <input type="radio" name="package" value={"Business — base P6,000+ BWP; indicative " + displayStartingPrice(6000) + " " + currency} />
               <span className="package-option-content">
-                <span className="package-option-top"><b>Business</b><strong>From P6,000+</strong></span>
+                <span className="package-option-top"><b>Business</b><strong>From {displayStartingPrice(6000)}</strong></span>
                 <span className="package-option-description">More pages, richer content and additional functionality.</span>
               </span>
             </label>
             <label className="package-option">
-              <input type="radio" name="package" value="Custom — from P9,000+" />
+              <input type="radio" name="package" value={"Custom — base P9,000+ BWP; indicative " + displayStartingPrice(9000) + " " + currency} />
               <span className="package-option-content">
-                <span className="package-option-top"><b>Custom</b><strong>From P9,000+</strong></span>
+                <span className="package-option-top"><b>Custom</b><strong>From {displayStartingPrice(9000)}</strong></span>
                 <span className="package-option-description">A more involved website shaped around your requirements.</span>
               </span>
             </label>
@@ -297,12 +308,12 @@ export default function ContactForm() {
             What budget range have you set aside?
             <select name="budgetRange" defaultValue="" required>
               <option value="" disabled>Select a range</option>
-              <option>P2,500–P5,999</option>
-              <option>P6,000–P8,999</option>
-              <option>P9,000 or more</option>
+              <option value={"BWP P2,500–P5,999; display " + currency + " " + formatRange(2500, 5999)}>{formatRange(2500, 5999)}</option>
+              <option value={"BWP P6,000–P8,999; display " + currency + " " + formatRange(6000, 8999)}>{formatRange(6000, 8999)}</option>
+              <option value={"BWP P9,000 or more; display " + currency + " " + displayStartingPrice(9000)}>{displayStartingPrice(9000)} or more</option>
               <option>Not sure yet / need guidance</option>
             </select>
-            <span className="form-field-hint">Ranges are in BWP. International clients can choose “Not sure” and mention their currency in the brief.</span>
+            <span className="form-field-hint">Ranges follow your selected display currency. The underlying amounts remain in BWP and are included in this enquiry.</span>
           </label>
 
           <label className="form-field">
@@ -328,6 +339,10 @@ export default function ContactForm() {
               required
             />
             <ValidationError field="message" errors={state.errors} className="contact-field-error" />
+          </label>
+          <label className="form-terms-acceptance form-field-span">
+            <input type="checkbox" name="termsAcknowledged" value="I have read the project terms" required />
+            <span>I have read the <a href="/terms" target="_blank" rel="noreferrer">project terms</a> and understand that displayed package prices are starting points, not final quotations.</span>
           </label>
         </div>
       </section>

@@ -92,7 +92,7 @@ export const projects: Project[] = [
     image: "/images/project-captures/grand-house-website-capture.avif",
     imageAlt: "Desktop capture of The Grand House website homepage",
     accent: "#8b6659",
-    tags: ["Boutique hotel", "Booking journey", "P6,000 package"],
+    tags: ["Boutique hotel", "Booking journey", "Business website"],
     featured: true,
     caseStudy: true,
     url: "https://the-grand-house.vercel.app/",
@@ -107,7 +107,7 @@ export const projects: Project[] = [
     image: "/images/project-captures/little-acacia-website-capture.avif",
     imageAlt: "Desktop capture of the Little Acacia Guest House website homepage",
     accent: "#b79a69",
-    tags: ["Flagship hospitality", "P9,000+ custom", "Stay enquiry"],
+    tags: ["Flagship hospitality", "Custom website", "Stay enquiry"],
     featured: true,
     caseStudy: true,
     url: "https://little-acacia-weld.vercel.app/index.html",
@@ -259,9 +259,7 @@ export const projects: Project[] = [
 ];
 
 export const projectFilters = [
-  "All",
-  "Selected work",
-  "Website concepts",
+  "All concepts",
   "Hospitality",
   "Restaurants",
   "Retail",
