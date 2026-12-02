@@ -36,13 +36,23 @@ npm run typecheck # TypeScript check
 ```text
 src/
   app/
+    api/rates/route.ts
+    contact/page.tsx
+    services/page.tsx
+    terms/page.tsx
+    work/[slug]/page.tsx
     globals.css
     layout.tsx
     page.tsx
   components/
+    contact-form.tsx
+    contact-sidebar.tsx
+    currency-provider.tsx
     portfolio.tsx
+    pricing-cards.tsx
   data/
     projects.ts
+    services.ts
 ```
 
 ## Notes before publishing
