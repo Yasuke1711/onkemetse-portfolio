@@ -29,6 +29,16 @@ export default function ServicesPage() {
           <Link className="nav-link" href="/contact">Contact</Link>
         </nav>
         <CurrencySelector />
+        <details className="route-mobile-menu">
+          <summary aria-label="Open navigation menu">Menu</summary>
+          <div>
+            <Link href="/">Home</Link>
+            <Link href="/#about">About</Link>
+            <Link href="/services">Services</Link>
+            <Link href="/#work">Portfolio</Link>
+            <Link href="/contact">Contact</Link>
+          </div>
+        </details>
         <Link className="header-cta" href="/contact">Start a project</Link>
       </header>
 
