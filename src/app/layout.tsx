@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { CurrencyProvider } from "@/components/currency-provider";
 
 const siteUrl = "https://onkemetse-portfolio.vercel.app";
 
@@ -38,7 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en">
       <body>
-        {children}
+        <CurrencyProvider>{children}</CurrencyProvider>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import CvActions from "./cv-actions";
+import { CurrencySelector } from "@/components/currency-provider";
 import "./cv.css";
 
 export const metadata: Metadata = {
@@ -33,6 +34,7 @@ export default function CVPage() {
     <main className="cv-page">
       <div className="cv-toolbar">
         <Link href="/" className="cv-back">Onkemetse <span>Khavara</span></Link>
+        <CurrencySelector />
         <CvActions />
       </div>
       <article className="cv-document">

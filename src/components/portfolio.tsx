@@ -5,27 +5,12 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring, useTra
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { Project, projectFilters, projects } from "@/data/projects";
 import MatrixBoot from "@/components/matrix-boot";
-
-type CurrencyCode = "BWP" | "ZAR" | "NAD" | "ZMW" | "USD" | "GBP" | "EUR" | "JPY" | "CNY" | "ZWG";
-type CurrencyOption = { code: CurrencyCode; label: string; symbol: string };
-
-const currencies: CurrencyOption[] = [
-  { code: "BWP", label: "Botswana pula", symbol: "P" },
-  { code: "ZAR", label: "South African rand", symbol: "R" },
-  { code: "NAD", label: "Namibian dollar", symbol: "N$" },
-  { code: "ZMW", label: "Zambian kwacha", symbol: "K" },
-  { code: "ZWG", label: "Zimbabwe Gold (ZiG)", symbol: "ZiG" },
-  { code: "USD", label: "US dollar", symbol: "$" },
-  { code: "GBP", label: "British pound", symbol: "£" },
-  { code: "EUR", label: "Euro", symbol: "€" },
-  { code: "JPY", label: "Japanese yen", symbol: "¥" },
-  { code: "CNY", label: "Chinese yuan", symbol: "CN¥" },
-];
+import { CurrencySelector } from "@/components/currency-provider";
 
 const navItems = [
   { label: "Home", href: "#home" },
   { label: "About", href: "#about" },
-  { label: "Services", href: "#services" },
+  { label: "Services", href: "/services" },
   { label: "Portfolio", href: "#work" },
   { label: "Contact", href: "/contact" },
 ];
@@ -230,100 +215,6 @@ function ProjectRail({ items }: { items: Project[] }) {
   );
 }
 
-function CurrencyPricing() {
-  const [currency, setCurrency] = useState<CurrencyCode>("BWP");
-  const [rates, setRates] = useState<Record<string, number> | null>(null);
-  const [rateDate, setRateDate] = useState<string | null>(null);
-  const [rateState, setRateState] = useState<"loading" | "ready" | "unavailable">("loading");
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const loadRates = async () => {
-      try {
-        const response = await fetch("/api/rates", {
-          signal: controller.signal,
-          cache: "no-store",
-        });
-        if (!response.ok) throw new Error("Rate service unavailable");
-        const data = (await response.json()) as {
-          result?: string;
-          rates?: Record<string, number>;
-          time_last_update_utc?: string;
-        };
-        if (data.result !== "success" || !data.rates) throw new Error("Invalid rate response");
-        setRates(data.rates);
-        setRateDate(data.time_last_update_utc ?? null);
-        setRateState("ready");
-      } catch {
-        if (!controller.signal.aborted) setRateState("unavailable");
-      }
-    };
-    void loadRates();
-    return () => controller.abort();
-  }, []);
-
-  const selected = currencies.find((item) => item.code === currency) ?? currencies[0];
-  const priceRows = [
-    { label: "Starter", amount: 2500, description: "A focused, professional website for a small business." },
-    { label: "Business", amount: 6000, description: "More pages, richer content and additional functionality." },
-    { label: "Custom", amount: 9000, description: "A more involved website shaped around your requirements." },
-  ];
-
-  const formatPrice = (bwp: number) => {
-    if (currency === "BWP") return `P${bwp.toLocaleString("en-BW")}`;
-    const rate = rates?.[currency];
-    if (!rate) return currency === "ZWG" ? "ZiG · quote on request" : "Rate unavailable";
-    const converted = bwp * rate;
-    const digits = currency === "JPY" ? 0 : 2;
-    return `${selected.symbol}${converted.toLocaleString("en-US", { maximumFractionDigits: digits, minimumFractionDigits: 0 })}`;
-  };
-
-  return (
-    <div className="pricing-panel">
-      <div className="pricing-head">
-        <div>
-          <p className="eyebrow">Transparent starting prices</p>
-          <h3>Clear scope. Clear terms.</h3>
-          <p className="pricing-intro">Every project is quoted around its actual requirements. These are starting points, not one-size-fits-all packages.</p>
-        </div>
-        <label className="currency-control">
-          <span>Display currency</span>
-          <select value={currency} onChange={(event) => setCurrency(event.target.value as CurrencyCode)} aria-label="Choose display currency">
-            {currencies.map((item) => <option key={item.code} value={item.code}>{item.code} · {item.label}</option>)}
-          </select>
-        </label>
-      </div>
-      <div className="price-grid">
-        {priceRows.map((row, index) => (
-          <div className={`price-card${index === 0 ? " price-card-featured" : ""}`} key={row.label}>
-            <p className="price-label">{row.label}</p>
-            <p className="price-amount">{formatPrice(row.amount)}<span>+</span></p>
-            <p className="price-description">{row.description}</p>
-            <p className="price-bwp">{currency === "BWP" ? "Botswana pula" : `Base price: P${row.amount.toLocaleString("en-BW")}`}</p>
-          </div>
-        ))}
-      </div>
-      <div className="pricing-footnote">
-        <span>{rateState === "loading" ? "Checking exchange rates…" : rateState === "ready" ? `Indicative exchange rates${rateDate ? ` · Updated ${rateDate}` : ""}` : "Live exchange rates unavailable · Showing quote status where needed"}</span>
-        <span>Final quotations are confirmed in the agreed payment currency. · <a href="https://www.exchangerate-api.com" target="_blank" rel="noreferrer">Rates by Exchange Rate API</a></span>
-      </div>
-      <div className="payment-terms">
-        <div className="payment-terms-title">
-          <span className="payment-icon">50/50</span>
-          <div>
-            <p className="eyebrow">Payment terms</p>
-            <h4>Half to begin. Half before handover.</h4>
-          </div>
-        </div>
-        <div className="payment-steps">
-          <div><b>01 · 50% deposit</b><span>Confirms the booking and starts the project.</span></div>
-          <div><b>02 · 50% final payment</b><span>Due after the agreed work is complete and approved, before final handover.</span></div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function Portfolio() {
   const [activeFilter, setActiveFilter] = useState<(typeof projectFilters)[number]>("All");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -383,6 +274,7 @@ export default function Portfolio() {
             >{item.label}</a>
           ))}
         </nav>
+        <CurrencySelector />
         <a className="header-cta" href="/contact">Let&apos;s talk</a>
         <button className="mobile-menu-button" type="button" aria-label={mobileMenuOpen ? "Close menu" : "Open menu"} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen((open) => !open)}>
           <span /><span />
@@ -537,10 +429,19 @@ export default function Portfolio() {
             </motion.div>
           </>
         )}
-        <Reveal id="services" className="pricing-section">
-          <div className="pricing-title-row"><div><p className="eyebrow">WORKING TOGETHER</p><h2>Good work.<br /><em>Clear expectations.</em></h2></div><p>Starting prices for small and growing businesses. Tell me what you&apos;re trying to build and I&apos;ll help shape the right scope.</p></div>
-          <CurrencyPricing />
-        </Reveal>
+      </section>
+
+      <section className="services-teaser page-section">
+        <div className="services-teaser-inner">
+          <div>
+            <p className="eyebrow">WORKING TOGETHER</p>
+            <h2>Clear scope.<br /><em>Thoughtful execution.</em></h2>
+          </div>
+          <div>
+            <p>Explore the services, website starting prices, project process and working terms on a dedicated page.</p>
+            <a className="button button-dark" href="/services">Explore services <ArrowUpRightMark /></a>
+          </div>
+        </div>
       </section>
 
       <section className="skills-section page-section" id="skills">
