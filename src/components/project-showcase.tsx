@@ -151,51 +151,41 @@ export function FeaturedWorkPreview() {
         </div>
         <div className="selected-work-intro">
           <p className="section-intro">
-            A small look at some recent builds. The full portfolio brings together commissioned work, detailed case studies and independent website concepts, with each clearly identified.
+            Three featured projects, each with a different brief and direction. The wider collection of independent website concepts has its own space to explore.
           </p>
-          <a className="button button-dark" href="/portfolio">Explore the full portfolio <span aria-hidden="true">↗</span></a>
+          <a className="button button-dark" href="/portfolio">Explore website concepts <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <motion.div layout className="project-grid selected-work-grid">
-        {featuredProjects.map((project, index) => (
-          <ProjectCard key={project.slug} project={project} index={index} />
-        ))}
-      </motion.div>
+      <ProjectRail items={featuredProjects} />
     </section>
   );
 }
 
 export function PortfolioExplorer() {
-  const [activeFilter, setActiveFilter] = useState<(typeof projectFilters)[number]>("All");
+  const [activeFilter, setActiveFilter] = useState<(typeof projectFilters)[number]>("All concepts");
   const filteredProjects = useMemo(() => {
-    if (activeFilter === "All") return projects;
-    if (activeFilter === "Selected work") return projects.filter((project) => project.kind === "Selected work");
-    if (activeFilter === "Website concepts") return projects.filter((project) => project.kind === "Website concept");
-    return projects.filter((project) => project.category === activeFilter);
+    const concepts = projects.filter((project) => project.kind === "Website concept" && !project.featured);
+    if (activeFilter === "All concepts") return concepts;
+    return concepts.filter((project) => project.category === activeFilter);
   }, [activeFilter]);
-  const gridProjects = useMemo(() => {
-    if (activeFilter === "All") return filteredProjects.filter((project) => !project.featured);
-    if (activeFilter === "Selected work") return [];
-    return filteredProjects;
-  }, [activeFilter, filteredProjects]);
 
   return (
     <section className="work-section page-section portfolio-directory-section" id="work" aria-labelledby="portfolio-directory-heading">
       <div className="section-heading work-heading">
         <div>
-          <p className="eyebrow">THE PROJECT COLLECTION</p>
-          <h2 id="portfolio-directory-heading">One website live.<br /><em>Many directions to explore.</em></h2>
+          <p className="eyebrow">INDEPENDENT WEBSITE CONCEPTS</p>
+          <h2 id="portfolio-directory-heading">Different briefs.<br /><em>Different directions.</em></h2>
         </div>
         <p className="section-intro">
-          Browse commissioned work and self-initiated website concepts. The labels are deliberate: concepts are demonstrations of approach and execution, not commissioned client projects.
+          A collection of self-initiated website concepts, each exploring a different business, audience and digital experience. These are demonstrations of approach and execution, not commissioned client projects.
         </p>
       </div>
       <div className="project-toolbar">
         <div className="filter-label">
-          <span>EXPLORE THE COLLECTION</span>
-          <span>{String(filteredProjects.length).padStart(2, "0")} PROJECTS</span>
+          <span>EXPLORE THE CONCEPTS</span>
+          <span>{String(filteredProjects.length).padStart(2, "0")} CONCEPTS</span>
         </div>
-        <div className="filter-list" role="group" aria-label="Filter portfolio projects">
+        <div className="filter-list" role="group" aria-label="Filter website concepts">
           {projectFilters.map((filter) => (
             <button
               key={filter}
@@ -209,33 +199,20 @@ export function PortfolioExplorer() {
           ))}
         </div>
       </div>
-      {(activeFilter === "All" || activeFilter === "Selected work") && (
-        <ProjectRail
-          items={activeFilter === "Selected work"
-            ? projects.filter((project) => project.kind === "Selected work")
-            : projects.filter((project) => project.featured)}
-        />
-      )}
-      {gridProjects.length > 0 && (
-        <>
-          {activeFilter === "All" && (
-            <p className="project-collection-label">
-              MORE DIRECTIONS TO EXPLORE <span>{String(gridProjects.length).padStart(2, "0")} CONCEPTS</span>
-            </p>
-          )}
-          <motion.div layout className="project-grid">
-            <AnimatePresence mode="popLayout">
-              {gridProjects.map((project, index) => (
-                <ProjectCard key={project.slug} project={project} index={index} />
-              ))}
-            </AnimatePresence>
-          </motion.div>
-        </>
-      )}
+      <p className="project-collection-label">
+        WEBSITE CONCEPTS <span>{String(filteredProjects.length).padStart(2, "0")} PROJECTS</span>
+      </p>
+      <motion.div layout className="project-grid">
+        <AnimatePresence mode="popLayout">
+          {filteredProjects.map((project, index) => (
+            <ProjectCard key={project.slug} project={project} index={index} />
+          ))}
+        </AnimatePresence>
+      </motion.div>
       <div className="project-note portfolio-project-note">
         <span>PROJECT CONTEXT</span>
         <p>
-          “Selected work” identifies commissioned work. “Website concept” identifies an independently developed demonstration. Concept sites may use illustrative content and do not represent live client services or connected booking systems.
+          Every project on this page is an independently developed website concept. Some use illustrative content and do not represent live client services, connected booking systems or commissioned client work.
         </p>
       </div>
     </section>
