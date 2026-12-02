@@ -5,11 +5,11 @@ import { PortfolioExplorer } from "@/components/project-showcase";
 
 export const metadata: Metadata = {
   title: "Portfolio | Onkemetse Khavara",
-  description: "Explore selected development work, project case studies and independent website concepts by Onkemetse Khavara.",
+  description: "Explore independent website concepts across hospitality, restaurants, retail, construction, professional services and more by Onkemetse Khavara.",
   alternates: { canonical: "/portfolio" },
   openGraph: {
     title: "Portfolio | Onkemetse Khavara",
-    description: "Commissioned work and independent website concepts, clearly distinguished.",
+    description: "A collection of independent website concepts, each exploring a different business and digital experience.",
     url: "https://onkemetse-portfolio.vercel.app/portfolio",
     type: "website",
   },
@@ -43,14 +43,14 @@ export default function PortfolioPage() {
       <section className="contact-page-hero portfolio-page-hero">
         <div className="contact-page-hero-inner">
           <p className="eyebrow"><Link href="/">HOME</Link><span>/</span> PORTFOLIO</p>
-          <h1>Selected work.<br /><em>More to explore.</em></h1>
+          <h1>Website concepts.<br /><em>Different directions.</em></h1>
           <p className="contact-page-lede">
-            A collection of websites and digital experiences, from commissioned work to independent concepts. Each project is labelled clearly, with case studies where there is more to tell.
+            A collection of self-initiated websites, each exploring a different business, audience and digital experience. Browse the concepts, filter by industry and visit the live demonstrations.
           </p>
           <div className="contact-page-meta">
-            <span>01 / SELECTED WORK</span>
-            <span>02 / WEBSITE CONCEPTS</span>
-            <span>03 / PROJECT CASE STUDIES</span>
+            <span>01 / ALL CONCEPTS</span>
+            <span>02 / FILTER BY INDUSTRY</span>
+            <span>03 / LIVE DEMONSTRATIONS</span>
           </div>
         </div>
       </section>
